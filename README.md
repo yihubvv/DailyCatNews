@@ -1,10 +1,10 @@
-# Vue3-big-event-admin
+# DailyCatNews
 
-This template should help get you started developing with Vue 3 in Vite.
+DailyCatNews is a Vue 3 practice project for managing articles and user profiles. It uses Vue Router, Pinia, Element Plus and Vite. The current pages are placeholders for the article and account views.
 
 ## Recommended IDE Setup
 
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur) + [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=Vue.vscode-typescript-vue-plugin).
+[VS Code](https://code.visualstudio.com/) with the [Vue extension](https://marketplace.visualstudio.com/items?itemName=Vue.volar).
 
 ## Customize configuration
 
@@ -12,8 +12,10 @@ See [Vite Configuration Reference](https://vitejs.dev/config/).
 
 ## Project Setup
 
+Use pnpm 8.15.9 with the included lockfile.
+
 ```sh
-pnpm install
+pnpm install --frozen-lockfile
 ```
 
 ### Compile and Hot-Reload for Development

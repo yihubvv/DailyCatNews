@@ -1,5 +1,6 @@
 {
-  "name": "vue3-big-event-admin",
+  "name": "DailyCatNews",
+  "packageManager": "pnpm@8.15.9",
   "version": "0.0.0",
   "private": true,
   "scripts": {
