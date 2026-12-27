@@ -1,6 +1,19 @@
 body {
   margin: 0;
   background-color: #f5f5f5;
+  font-family: 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
+}
+
+.account-menu .el-dropdown-menu__item {
+  padding: 10px 20px;
+  font-family: inherit;
+}
+.mobile-menu .el-drawer__body {
+  padding: 0;
+}
+.logout-confirm.el-message-box,
+.delete-confirm.el-message-box {
+  max-width: calc(100vw - 32px);
 }
 
 /* fade-slide */

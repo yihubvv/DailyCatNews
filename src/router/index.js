@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useUserStore } from '@/stores'
 
 // createRouter 创建路由实例
 // 配置 history 模式
@@ -10,7 +11,11 @@ import { createRouter, createWebHistory } from 'vue-router'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/login', component: () => import('@/views/login/LoginPage.vue') }, // 登录页
+    {
+      path: '/login',
+      name: 'login',
+      component: () => import('@/views/login/LoginPage.vue')
+    },
     {
       path: '/',
       component: () => import('@/views/layout/LayoutContainer.vue'),
@@ -37,8 +42,17 @@ const router = createRouter({
           component: () => import('@/views/user/UserPassword.vue')
         }
       ]
-    }
+    },
+    { path: '/:pathMatch(.*)*', redirect: '/' }
   ]
+})
+
+// 登录页同时包含注册表单，其余页面需要登录。
+router.beforeEach((to) => {
+  if (to.name === 'login') return true
+  if (!useUserStore().token) {
+    return { name: 'login', query: { redirect: to.fullPath }, replace: true }
+  }
 })
 
 export default router

@@ -1,12 +1,13 @@
 <script setup>
 import { ref, reactive, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { User, Lock, ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { userLoginService, userRegisterService } from '@/api/user'
 import { useUserStore } from '@/stores'
 
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
 const form = ref()
 const usernameInput = ref()
@@ -111,7 +112,10 @@ async function submit() {
     rememberUsername()
     userStore.setToken(token)
     formModel.password = ''
-    await router.replace('/article/manage')
+    const { redirect } = route.query
+    const internal =
+      typeof redirect === 'string' && /^\/(article|user)\//.test(redirect)
+    await router.replace(internal ? redirect : '/article/manage')
     ElMessage.success('登录成功')
   } finally {
     submitting.value = false

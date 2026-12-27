@@ -1,56 +1,51 @@
 import axios from 'axios'
 import { useUserStore } from '@/stores'
 import { ElMessage } from 'element-plus'
-import 'element-plus/es/components/message/style/css'
 import router from '@/router'
-const baseURL = 'https://big-event-vue-api-t.itheima.net'
 
-const instance = axios.create({
-  // TODO 1. 基础地址，超时时间
-  baseURL,
-  timeout: 10000
+export const baseURL = import.meta.env.DEV
+  ? '/course-api'
+  : 'https://big-event-vue-api-t.itheima.net'
+const request = axios.create({ baseURL, timeout: 15000 })
+
+// 登录和注册不携带旧账号的凭证。
+request.interceptors.request.use((config) => {
+  const { token } = useUserStore()
+  if (token && !config.skipAuth) config.headers.Authorization = token
+  return config
 })
 
-// 请求拦截器
-instance.interceptors.request.use(
-  (config) => {
-    // TODO 2. 携带token
-    const useStore = useUserStore()
-    if (useStore.token && !config.skipAuth) {
-      config.headers.Authorization = useStore.token
-    }
-    return config
-  },
-  (err) => Promise.reject(err)
-)
+// 旧请求不能把刚登录的新账号退出。
+function expireSession(config) {
+  if (config?.skipAuth) return
+  const store = useUserStore()
+  if (!store.token || config?.headers?.Authorization !== store.token) return
+  store.removeToken()
+  router.replace('/login')
+  ElMessage.warning('登录已过期，请重新登录')
+}
 
-// 响应拦截器
-instance.interceptors.response.use(
-  (res) => {
-    // TODO 4. 摘取核心响应数据
-    if (res.data?.code === 0) {
-      return res
+request.interceptors.response.use(
+  (response) => {
+    const { data, config } = response
+    if (data?.code === 0) return response
+    if (data?.code === 401 && !config.skipAuth) {
+      expireSession(config)
+    } else {
+      ElMessage.error(data?.message || '课程接口暂时不可用，请稍后重试')
     }
-    // TODO 3. 处理业务失败
-    // 处理业务失败, 给错误提示，抛出错误
-    ElMessage.error(res.data?.message || '课程接口暂时不可用，请稍后重试')
-    return Promise.reject(res.data)
+    return Promise.reject(data)
   },
-  (err) => {
-    // TODO 5. 处理401错误
-    // 错误的特殊情况 => 401 权限不足 或 token 过期 => 拦截到登录
-    if (err.response?.status === 401 && !err.config?.skipAuth) {
-      useUserStore().removeToken()
-      router.replace('/login')
+  (error) => {
+    if (error.response?.status === 401 && !error.config?.skipAuth) {
+      expireSession(error.config)
+    } else {
+      ElMessage.error(
+        error.response?.data?.message || '无法连接课程接口，请稍后重试'
+      )
     }
-
-    // 错误的默认情况 => 只要给提示
-    ElMessage.error(
-      err.response?.data?.message || '无法连接课程接口，请稍后重试'
-    )
-    return Promise.reject(err)
+    return Promise.reject(error)
   }
 )
 
-export default instance
-export { baseURL }
+export default request
