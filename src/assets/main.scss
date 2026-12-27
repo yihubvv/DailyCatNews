@@ -11,10 +11,6 @@ body {
 .mobile-menu .el-drawer__body {
   padding: 0;
 }
-.logout-confirm.el-message-box,
-.delete-confirm.el-message-box {
-  max-width: calc(100vw - 32px);
-}
 
 /* fade-slide */
 .fade-slide-leave-active,

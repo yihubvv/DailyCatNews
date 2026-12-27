@@ -45,8 +45,7 @@ async function deleteChannel(channel) {
         type: 'warning',
         confirmButtonText: '确认',
         cancelButtonText: '取消',
-        confirmButtonClass: 'el-button--danger',
-        customClass: 'delete-confirm'
+        confirmButtonClass: 'el-button--danger'
       }
     )
   } catch {

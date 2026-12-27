@@ -44,8 +44,7 @@ async function handleCommand(command) {
     await ElMessageBox.confirm('确定要退出登录吗？', '退出登录', {
       type: 'warning',
       confirmButtonText: '确定退出',
-      cancelButtonText: '取消',
-      customClass: 'logout-confirm'
+      cancelButtonText: '取消'
     })
   } catch {
     return
