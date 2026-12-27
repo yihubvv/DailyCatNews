@@ -16,14 +16,19 @@ const goList = () => {
 
 const userStore = useUserStore()
 const countStore = useCountStore()
+
+function logout() {
+  userStore.removeToken()
+  router.replace('/login')
+}
 </script>
 
 <template>
-  <div>
-    <hr />
-    <router-view></router-view>
-    <hr />
-    <hr />
+  <router-view />
+  <el-button v-if="route.path !== '/login' && userStore.token" @click="logout">
+    退出登录
+  </el-button>
+  <div v-else-if="route.path !== '/login'">
     <hr />
 
     DailyCatNews
@@ -34,11 +39,8 @@ const countStore = useCountStore()
     <el-button type="primary">Primary</el-button>
     <el-button type="success">Success</el-button>
 
-    <p>{{ userStore.token }}</p>
-    <el-button @click="userStore.setToken('Bearer sidfhheiwhuvyweqrjh')">
-      登录
-    </el-button>
-    <el-button @click="userStore.removeToken()">退出</el-button>
+    <p>未登录</p>
+    <el-button @click="router.push('/login')">登录</el-button>
 
     <hr />
     {{ countStore.count }}
