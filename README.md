@@ -1,6 +1,6 @@
 # DailyCatNews
 
-DailyCatNews is a Vue 3 practice project built with Vue Router, Pinia, Element Plus and Vite. Sign in to browse articles by category and status, edit your profile, change your avatar or reset your password.
+DailyCatNews is a Vue 3 practice project built with Vue Router, Pinia, Element Plus and Vite. Search by category and publication status, write articles with Quill, upload covers, save drafts and publish from the same editor.
 
 ## Recommended IDE Setup
 
@@ -29,6 +29,17 @@ Open the local address printed by Vite and add `/login`, for example [http://loc
 If Git Bash cannot find `pnpm` and you have Corepack, use `corepack pnpm install --frozen-lockfile` and `corepack pnpm dev`.
 
 The local Vite server uses [a small API handler](dev/classroomApi.js) to contact the course service. Use Node.js 20 or newer for its built-in fetch support. The static production build calls the course API directly.
+
+### Try article management with sample data
+
+Run `npm run dev:demo` and open [the local demo](http://127.0.0.1:5178/article/manage). Sign in with `catdemo` and `demo123`. This account works only on the demo server. It starts with 11 articles in three categories. Restarting the server resets the examples. Profile and category changes are unavailable in this mode.
+
+1. Select **草稿** and click **搜索**. Click **重置** to see all articles. Try a different page size or enter a page number.
+2. Click **发布文章**. Enter a title, choose a category, upload a JPG, PNG, WebP or GIF up to 5 MB, and format a paragraph. Click **存为草稿**.
+3. Click the new title or the blue pencil. Check that the text and cover are still there. Make a change and click **发布**.
+4. Click the red trash icon. Try **取消** first, then **确认** to remove the test article.
+
+Run `npm test` for offline tests of the article API and image uploads. The normal `pnpm dev` command uses the classroom service, where publishing and deleting articles change the signed-in account's data.
 
 ### Check the dashboard
 

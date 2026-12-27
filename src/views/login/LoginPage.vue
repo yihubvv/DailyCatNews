@@ -8,6 +8,7 @@ import { useUserStore } from '@/stores'
 
 const router = useRouter()
 const route = useRoute()
+const demo = import.meta.env.DEV && import.meta.env.MODE === 'demo'
 const userStore = useUserStore()
 const form = ref()
 const usernameInput = ref()
@@ -29,8 +30,8 @@ function getRememberedName() {
 const savedName = getRememberedName()
 const remember = ref(Boolean(savedName))
 const formModel = reactive({
-  username: savedName,
-  password: '',
+  username: demo ? 'catdemo' : savedName,
+  password: demo ? 'demo123' : '',
   repassword: ''
 })
 
@@ -139,7 +140,9 @@ async function submit() {
           aria-labelledby="form-title"
           @submit.prevent="submit"
         >
-          <h1 id="form-title">{{ isRegister ? '注册' : '登录' }}</h1>
+          <h1 id="form-title">
+            {{ demo ? '文章管理演示' : isRegister ? '注册' : '登录' }}
+          </h1>
           <el-form-item prop="username">
             <el-input
               ref="usernameInput"
@@ -177,7 +180,7 @@ async function submit() {
               show-password
             />
           </el-form-item>
-          <div v-else class="options">
+          <div v-else-if="!demo" class="options">
             <el-checkbox v-model="remember" title="只记住用户名"
               >记住我</el-checkbox
             >
@@ -198,7 +201,7 @@ async function submit() {
           >
             {{ isRegister ? '注册' : '登录' }}
           </el-button>
-          <div class="switch-row">
+          <div v-if="!demo" class="switch-row">
             <button
               type="button"
               class="text-link"
@@ -213,7 +216,12 @@ async function submit() {
               ></template>
             </button>
           </div>
-          <p class="notice">表单将提交至黑马课程接口，请勿使用真实密码。</p>
+          <p v-if="demo" class="notice">
+            演示账号已填好。点击登录即可体验，重启演示服务器后会恢复示例文章。
+          </p>
+          <p v-else class="notice">
+            表单将提交至黑马课程接口，请勿使用真实密码。
+          </p>
         </el-form>
       </el-col>
     </el-row>

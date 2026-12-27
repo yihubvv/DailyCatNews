@@ -1,5 +1,9 @@
 import { Buffer } from 'node:buffer'
 
+const MiB = 1024 * 1024
+const coverTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+const multipart = /^multipart\/form-data\s*;\s*boundary=(?:"[^"]+"|[^\s;"]+)$/i
+
 // Only the listed classroom endpoints are available through the local Vite server.
 const routes = new Set([
   'POST /api/login',
@@ -12,8 +16,23 @@ const routes = new Set([
   'POST /my/cate/add',
   'PUT /my/cate/info',
   'DELETE /my/cate/del',
-  'GET /my/article/list'
+  'GET /my/article/list',
+  'GET /my/article/info',
+  'POST /my/article/add',
+  'PUT /my/article/info',
+  'DELETE /my/article/info'
 ])
+
+async function readBytes(stream, limit) {
+  const chunks = []
+  let size = 0
+  for await (const chunk of stream) {
+    size += chunk.length
+    if (size > limit) return null
+    chunks.push(chunk)
+  }
+  return Buffer.concat(chunks)
+}
 
 async function handleRequest(req, res) {
   const respond = (status, data) => {
@@ -31,10 +50,13 @@ async function handleRequest(req, res) {
     }
 
     const { pathname, search } = new URL(req.url, 'http://localhost')
-    if (!routes.has(req.method + ' ' + pathname)) {
+    const cover = req.method === 'GET' && pathname.startsWith('/uploads/')
+    if (!cover && !routes.has(req.method + ' ' + pathname)) {
       return fail(404, '接口不存在')
     }
-    const headers = { Accept: 'application/json' }
+    const headers = {
+      Accept: cover ? coverTypes.join(', ') : 'application/json'
+    }
     if (pathname.startsWith('/my/')) {
       if (!req.headers.authorization) return fail(401, '请先登录')
       headers.Authorization = req.headers.authorization
@@ -42,18 +64,14 @@ async function handleRequest(req, res) {
 
     let body
     if (['POST', 'PUT', 'PATCH'].includes(req.method)) {
-      if (!req.headers['content-type']?.startsWith('application/json')) {
-        return fail(415, '请求格式错误')
-      }
-      let size = 0
-      const chunks = []
-      for await (const chunk of req) {
-        size += chunk.length
-        if (size > 512 * 1024) return fail(413, '提交的数据过大')
-        chunks.push(chunk)
-      }
-      body = Buffer.concat(chunks)
-      headers['Content-Type'] = 'application/json'
+      const article = pathname.startsWith('/my/article/')
+      const type = req.headers['content-type'] || ''
+      const expected = article ? multipart : /^application\/json(?:\s*;|$)/i
+      if (!expected.test(type)) return fail(415, '请求格式错误')
+      // Forward the original boundary and bytes together, including the cover.
+      headers['Content-Type'] = article ? type : 'application/json'
+      body = await readBytes(req, article ? 6 * MiB : MiB / 2)
+      if (!body) return fail(413, '提交的数据过大')
     }
 
     const response = await fetch(
@@ -66,7 +84,26 @@ async function handleRequest(req, res) {
         signal: AbortSignal.timeout(12000)
       }
     )
-    if (!response.headers.get('content-type')?.includes('application/json')) {
+    const type = response.headers
+      .get('content-type')
+      ?.split(';')[0]
+      .trim()
+      .toLowerCase()
+    if (cover) {
+      if (response.status === 404) return fail(404, '封面不存在')
+      if (!response.ok || !response.body || !coverTypes.includes(type)) {
+        return fail(502, '封面加载失败')
+      }
+      const image = await readBytes(response.body, 5 * MiB)
+      if (!image?.length) return fail(502, '封面过大或为空')
+      res.writeHead(200, {
+        'Content-Type': type,
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'no-store'
+      })
+      return res.end(image)
+    }
+    if (type !== 'application/json') {
       return fail(502, '课程接口暂时不可用')
     }
     respond(response.status, await response.json())

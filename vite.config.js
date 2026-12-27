@@ -3,14 +3,16 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { classroomApi } from './dev/classroomApi.js'
+import { articleDemo } from './dev/articleDemo.js'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  cacheDir: mode === 'demo' ? 'node_modules/.vite-demo' : 'node_modules/.vite',
   plugins: [
-    classroomApi(),
+    mode === 'demo' ? articleDemo() : classroomApi(),
     vue(),
     AutoImport({
       resolvers: [ElementPlusResolver({ importStyle: false })]
@@ -27,6 +29,8 @@ export default defineConfig({
       'element-plus/es',
       '@element-plus/icons-vue',
       'axios',
+      'quill',
+      'element-plus/es/locale/lang/zh-cn',
       'vue-router',
       'pinia'
     ]
@@ -36,4 +40,4 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
   }
-})
+}))
