@@ -1,6 +1,11 @@
 @use './buttons';
 @use './loading';
 
+:root {
+  --cat-fur: #{buttons.$fur};
+  --cat-ink: #{buttons.$ink};
+}
+
 .el-input,
 .el-textarea {
   --el-input-focus-border-color: #{buttons.$fur};

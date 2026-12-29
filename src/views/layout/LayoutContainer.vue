@@ -22,6 +22,8 @@ const { page, navigating, leaving, replaceAfterExit } = usePanelExit(
   '.desktop-menu, .topbar, .content, .footer'
 )
 const menuOpen = ref(false)
+const accountTrigger = ref()
+const accountOpen = ref(false)
 const loading = ref(true)
 const displayName = computed(
   () => userStore.user.nickname || userStore.user.username
@@ -38,6 +40,14 @@ async function loadProfile() {
   }
 }
 onMounted(loadProfile)
+
+function onAccountVisibility(visible) {
+  // Keep the closing menu from reclaiming focus as it slides under the pointer.
+  if (!visible && document.activeElement?.closest('.account-menu')) {
+    accountTrigger.value?.focus({ preventScroll: true })
+  }
+  accountOpen.value = visible
+}
 
 async function handleCommand(command) {
   if (navigating.value) return
@@ -91,9 +101,14 @@ async function handleCommand(command) {
         <el-dropdown
           trigger="click"
           placement="bottom-end"
+          @visible-change="onAccountVisibility"
           @command="handleCommand"
         >
-          <button class="text-link account-trigger" aria-label="用户菜单">
+          <button
+            ref="accountTrigger"
+            class="text-link account-trigger"
+            aria-label="用户菜单"
+          >
             <el-avatar
               :key="userStore.user.user_pic"
               :src="userStore.user.user_pic || defaultAvatar"
@@ -104,7 +119,7 @@ async function handleCommand(command) {
             <el-icon><ArrowDown /></el-icon>
           </button>
           <template #dropdown>
-            <el-dropdown-menu class="account-menu">
+            <el-dropdown-menu class="account-menu" :inert="!accountOpen">
               <el-dropdown-item :icon="User" command="/user/profile"
                 >基本资料</el-dropdown-item
               >
@@ -205,7 +220,7 @@ async function handleCommand(command) {
   top: 0;
   height: 100vh;
   height: 100dvh;
-  background: #232323;
+  background: var(--cat-fur);
 }
 .dashboard-main {
   min-width: 0;

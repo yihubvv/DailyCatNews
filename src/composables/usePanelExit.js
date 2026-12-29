@@ -1,16 +1,15 @@
 import { nextTick, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
-function waitForPanels(panels) {
-  const motion = panels
+function panelMotion(panels) {
+  return panels
     .flatMap((panel) => panel.getAnimations?.() ?? [])
     .filter(
       (animation) =>
         animation.playState === 'running' &&
         animation.effect.getTiming().iterations === 1
     )
-  // Changing the reduced-motion setting can cancel a running transition.
-  return Promise.allSettled(motion.map((animation) => animation.finished))
+    .map((animation) => animation.finished)
 }
 
 export function usePanelExit(selector) {
@@ -29,12 +28,17 @@ export function usePanelExit(selector) {
       removeGuard()
       const root = page.value.$el ?? page.value
       const panels = Array.from(root.querySelectorAll(selector))
-      // A quick submit can arrive during the entrance. Let it settle before
-      // starting a fresh exit instead of reversing a finished CSS animation.
-      await waitForPanels(panels)
+      // A quick submit can arrive during the entrance. Give the browser a
+      // frame to paint the resting styles before starting a fresh transition.
+      const entrance = panelMotion(panels)
+      if (entrance.length) {
+        await Promise.allSettled(entrance)
+        await new Promise(requestAnimationFrame)
+      }
       leaving.value = true
       await nextTick()
-      await waitForPanels(panels)
+      // Changing reduced motion can cancel transitions while they are running.
+      await Promise.allSettled(panelMotion(panels))
     })
 
     try {

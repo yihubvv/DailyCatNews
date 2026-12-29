@@ -28,7 +28,8 @@ button.el-message-box__headerbtn {
   }
 }
 
-button.el-button,
+// Keep Element Plus's original edit and delete colors on circular row actions.
+button.el-button:not(.is-circle),
 button.tabby-button,
 .el-pagination.is-background :is(button, .el-pager li),
 .rich-text .ql-toolbar.ql-snow button {
@@ -87,13 +88,7 @@ button.tabby-button,
   }
 }
 
-button.el-button.is-circle {
-  --paw-size: 15px;
-  --stripe-width: 6px;
-  border-radius: 50%;
-}
-
-button.el-button.el-button--danger {
+button.el-button.el-button--danger:not(.is-circle) {
   color: #761e14;
   box-shadow: inset 0 0 0 1px currentColor;
 }
@@ -176,11 +171,7 @@ button.el-message-box__headerbtn {
       content: '';
       position: absolute;
       inset: -30%;
-      background: repeating-conic-gradient(
-        from -4deg,
-        #fff8db 0deg 8deg,
-        transparent 8deg 60deg
-      );
+      background: repeating-conic-gradient(from -4deg, #fff8db 0deg 8deg, transparent 8deg 60deg);
       mask: radial-gradient(circle, transparent 50%, black 52% 66%, transparent 68%);
       clip-path: polygon(0 0, 100% 0, 100% 44%, 50% 50%, 0 44%);
       animation: paw-impact 220ms 105ms ease-out both;

@@ -303,13 +303,18 @@ async function submit() {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  // Blend the dashboard background into the login page as the panels enter.
+  .login-page {
+    animation: login-surface 1.13s linear;
+  }
+
   .bg {
     animation: slide-in 1.1s cubic-bezier(0.3, 0.65, 0.25, 1) backwards;
   }
 
   .form-pane {
     --float-from: translateY(clamp(56px, 14vh, 140px));
-    animation: float-in 950ms cubic-bezier(0.3, 0.65, 0.25, 1) 180ms backwards;
+    animation: float-in 1.13s cubic-bezier(0.42, 0.06, 0.25, 1) backwards;
   }
 
   .is-leaving .bg {
@@ -324,6 +329,12 @@ async function submit() {
     opacity: 0;
     transition: transform 950ms, opacity 950ms;
     transition-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+}
+
+@keyframes login-surface {
+  from {
+    background-color: #f5f5f5;
   }
 }
 
