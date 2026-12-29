@@ -408,11 +408,43 @@ async function submit() {
   }
 
   .submit {
+    --el-button-bg-color: #fd9a3c;
+    --el-button-hover-bg-color: var(--el-button-bg-color);
+    --el-button-active-bg-color: #f58b2d;
+    --el-button-disabled-bg-color: #ffca96;
+    --el-button-text-color: #0e172e;
+    --el-button-hover-text-color: var(--el-button-text-color);
+    --el-button-disabled-text-color: var(--el-button-text-color);
+    --el-button-outline-color: var(--el-button-text-color);
+    position: relative;
+    isolation: isolate;
     width: 100%;
     height: 44px;
     font-size: 16px;
     font-weight: 600;
+    border: 0;
     border-radius: 6px;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: url('@/assets/tabby-stripes.svg') center / 100% 100% no-repeat;
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+
+    &:enabled:is(:hover, :focus-visible)::after {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &::after {
+        transition: none;
+      }
+    }
   }
 }
 

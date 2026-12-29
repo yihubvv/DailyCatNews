@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 44" preserveAspectRatio="none">
+  <g id="stripes" fill="#d3601d">
+    <path d="M0 7C10 8 27 10 27 15S10 19 0 18ZM0 27C13 25 20 24 21 28S11 35 0 38Z"/>
+    <path d="M32 0H46C49 11 51 21 46 22S39 12 32 0Z"/>
+    <path d="M53 0H67C71 15 70 26 65 26S60 13 53 0Z"/>
+    <path d="M74 0H87C89 11 87 20 83 20S79 9 74 0Z"/>
+    <path d="M30 44C36 34 47 28 50 31S45 39 43 44ZM75 44C82 32 94 26 97 30S92 38 90 44Z"/>
+  </g>
+  <use href="#stripes" transform="translate(380 0) scale(-1 1)"/>
+</svg>
