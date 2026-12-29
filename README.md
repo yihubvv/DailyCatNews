@@ -36,8 +36,9 @@ Run `pnpm run dev:demo` and open [the local demo](http://127.0.0.1:5178/article/
 
 1. Select **Draft** and click **Search**. Click **Reset** to see all articles. Try a different page size or enter a page number.
 2. Click **New article**. Enter a title, choose a category, upload a JPG, PNG, WebP or GIF up to 5 MB, and format a paragraph. Click **Save draft**.
-3. Click the new title or the blue pencil. Check that the text and cover are still there. Make a change and click **Publish**.
-4. Click the red trash icon. Try **Cancel** first, then **Delete** to remove the test article.
+3. Click the orange eye next to the pencil to preview the saved draft. The reader shows the cover and formatted article without publishing it. Press **Escape** or select **Back to articles** to return to the same place in the list.
+4. Click the new title or the blue pencil. Check that the text and cover are still there. Make a change and click **Publish**.
+5. Click the red trash icon. Try **Cancel** first, then **Delete** to remove the test article.
 
 Run `pnpm test` for offline tests of the article API and image uploads. The normal `pnpm dev` command uses the classroom service, where publishing and deleting articles change the signed-in account's data.
 

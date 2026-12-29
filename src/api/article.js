@@ -15,8 +15,8 @@ export const deleteChannelService = (id) =>
 export const getArticleListService = (params) =>
   request.get('/my/article/list', { params })
 
-export const getArticleService = (id) =>
-  request.get('/my/article/info', { params: { id } })
+export const getArticleService = (id, signal) =>
+  request.get('/my/article/info', { params: { id }, signal })
 
 export const deleteArticleService = (id) =>
   request.delete('/my/article/info', { params: { id } })
@@ -36,15 +36,24 @@ export function saveArticleService(
   return request.put('/my/article/info', data)
 }
 
+// Both the reader and editor load covers from the course server only.
+export function articleCoverUrl(path) {
+  if (!path) return ''
+  try {
+    const { pathname } = new URL(path, window.location.origin)
+    return pathname.startsWith('/uploads/') ? baseURL + pathname : ''
+  } catch {
+    return ''
+  }
+}
+
 // Edits require a cover file, even if the image is unchanged.
-// Fetch it only from the course server without sending the login token.
 export async function getArticleCover(path) {
-  const { pathname } = new URL(path, window.location.origin)
-  if (!pathname.startsWith('/uploads/'))
-    throw new Error('Invalid cover image URL.')
-  const { data } = await axios.get(baseURL + pathname, {
+  const url = articleCoverUrl(path)
+  if (!url) throw new Error('Invalid cover image URL.')
+  const { data } = await axios.get(url, {
     responseType: 'blob',
     timeout: 12000
   })
-  return new File([data], pathname.split('/').pop(), { type: data.type })
+  return new File([data], url.split('/').pop(), { type: data.type })
 }

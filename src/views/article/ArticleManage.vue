@@ -2,9 +2,11 @@
 import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Delete, Edit } from '@element-plus/icons-vue'
+import { Delete, Edit, View } from '@element-plus/icons-vue'
 import { ARTICLE_PUBLISHED, ARTICLE_DRAFT } from '@/utils/articleState'
 import PageContainer from '@/components/PageContainer.vue'
+import ArticlePreview from './ArticlePreview.vue'
+import ArticleTitle from './ArticleTitle.vue'
 import {
   getArticleListService,
   getChannelListService,
@@ -23,6 +25,30 @@ const deleting = ref(false)
 const total = ref(0)
 const pageSizes = [3, 5, 10, 20]
 const states = { [ARTICLE_PUBLISHED]: 'Published', [ARTICLE_DRAFT]: 'Draft' }
+
+// Keep the list mounted so closing the reader preserves its scroll position.
+const previewId = computed(() => {
+  const id = Number(route.query.preview)
+  return Number.isSafeInteger(id) && id > 0 ? id : undefined
+})
+const previewSummary = computed(() =>
+  articles.value.find((article) => Number(article.id) === previewId.value)
+)
+const listPath = computed(
+  () =>
+    router.resolve({ query: { ...route.query, preview: undefined } }).fullPath
+)
+
+function previewArticle(id) {
+  router.push({ query: { ...route.query, preview: id } })
+}
+
+function closePreview() {
+  if (!previewId.value) return
+  // Direct links may have no previous list entry in the browser history.
+  if (window.history.state?.back === listPath.value) router.back()
+  else router.replace(listPath.value)
+}
 
 // Keep changes in the form until Search updates the filters in the URL.
 const filters = reactive({ category: undefined, state: undefined })
@@ -89,7 +115,7 @@ async function loadArticles() {
 }
 
 watch(
-  () => route.query,
+  listPath,
   () => {
     filters.category = category.value
     filters.state = state.value
@@ -218,17 +244,25 @@ function formatDate(value) {
         <tbody>
           <tr v-for="article in articles" :key="article.id">
             <th scope="row">
-              <el-button
-                type="primary"
-                class="article-title"
+              <ArticleTitle
+                :text="article.title"
                 @click="activeArticle = article"
-                >{{ article.title }}</el-button
-              >
+              />
             </th>
             <td>{{ article.cate_name || 'Uncategorized' }}</td>
             <td class="date">{{ formatDate(article.pub_date) }}</td>
             <td>{{ states[article.state] || '—' }}</td>
             <td class="actions">
+              <el-button
+                class="preview-button"
+                :icon="View"
+                circle
+                plain
+                title="Preview article"
+                :aria-label="'Preview article ' + article.title"
+                aria-haspopup="dialog"
+                @click="previewArticle(article.id)"
+              />
               <el-button
                 type="primary"
                 :icon="Edit"
@@ -282,6 +316,12 @@ function formatDate(value) {
         @current-change="changeQuery({ page: $event })"
       />
     </div>
+    <ArticlePreview
+      :id="previewId"
+      :summary="previewSummary"
+      :channels="channels"
+      @close="closePreview"
+    />
     <ArticleDrawer
       v-if="activeArticle"
       :article="activeArticle"
@@ -338,7 +378,7 @@ thead th:nth-child(3) {
   width: max(104px, 18%);
 }
 thead th:last-child {
-  width: 96px;
+  width: 120px;
 }
 thead th:last-child,
 .actions {
@@ -347,21 +387,28 @@ thead th:last-child,
 tbody tr:hover {
   background: var(--el-fill-color-lighter);
 }
-.article-title {
-  height: auto;
-  max-width: 100%;
-  padding-block: 5px;
-  text-align: left;
-  white-space: normal;
-  line-height: 1.55;
-}
-.article-title :deep(span) {
-  display: block;
-  overflow-wrap: anywhere;
-}
 .actions,
 .date {
   white-space: nowrap;
+}
+.actions .el-button + .el-button {
+  margin-left: 8px;
+}
+.preview-button {
+  width: var(--el-button-size, 32px);
+  padding: 0;
+  --el-button-bg-color: #fff6ec;
+  --el-button-text-color: #b44a06;
+  --el-button-border-color: #ffca96;
+  --el-button-hover-bg-color: var(--cat-fur);
+  --el-button-hover-border-color: var(--cat-fur);
+  --el-button-hover-text-color: var(--cat-ink);
+  --el-button-active-bg-color: #f58b2d;
+  --el-button-active-border-color: #f58b2d;
+  --el-button-active-text-color: var(--cat-ink);
+}
+.preview-button :deep(.el-icon) {
+  font-size: 16px;
 }
 .el-pagination {
   justify-content: flex-end;
@@ -413,6 +460,7 @@ tbody tr:hover {
   }
   tbody th {
     grid-column: 1 / 3;
+    min-width: 0;
   }
   .actions {
     grid-column: 3;
@@ -434,6 +482,9 @@ tbody tr:hover {
   }
 }
 @media (max-width: 600px) {
+  .actions .el-button + .el-button {
+    margin-left: 5px;
+  }
   .filters {
     flex-direction: column;
   }

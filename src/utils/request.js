@@ -61,7 +61,8 @@ request.interceptors.response.use(
     return Promise.reject(data)
   },
   (error) => {
-    if (error.config?.skipAuth) return Promise.reject(error)
+    if (axios.isCancel(error) || error.config?.skipAuth)
+      return Promise.reject(error)
     if (error.response?.status === 401) {
       expireSession(error.config)
     } else {
