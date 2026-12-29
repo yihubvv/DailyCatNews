@@ -155,7 +155,7 @@ async function submit() {
           alt="DailyCatNews"
         />
         <button
-          class="motion-toggle"
+          class="tabby-button motion-toggle"
           type="button"
           :aria-label="paused ? 'Resume background' : 'Pause background'"
           @click="paused = !paused"
@@ -286,9 +286,33 @@ async function submit() {
 .login-page {
   min-height: 100vh;
   min-height: 100dvh;
+  overflow: clip;
   background: #fff;
   font-family: system-ui, sans-serif;
   color: #202634;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bg {
+    animation: slide-in 1.1s cubic-bezier(0.3, 0.65, 0.25, 1);
+  }
+
+  .form-pane {
+    animation: float-in 950ms cubic-bezier(0.3, 0.65, 0.25, 1) 180ms backwards;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: var(--slide-from, translateX(-100%));
+  }
+}
+
+@keyframes float-in {
+  from {
+    transform: translateY(clamp(56px, 14vh, 140px));
+    opacity: 0;
+  }
 }
 
 .bg {
@@ -336,6 +360,7 @@ async function submit() {
 }
 
 .motion-toggle {
+  --stripe-width: 6px;
   position: absolute;
   bottom: 12px;
   left: 12px;
@@ -343,17 +368,9 @@ async function submit() {
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 0;
+  padding: 0;
   border-radius: 50%;
-  color: #18233d;
-  background: rgba(255, 255, 255, 0.8);
   font-size: 23px;
-  cursor: pointer;
-
-  &:hover,
-  &:focus-visible {
-    background: white;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -408,43 +425,11 @@ async function submit() {
   }
 
   .submit {
-    --el-button-bg-color: #fd9a3c;
-    --el-button-hover-bg-color: var(--el-button-bg-color);
-    --el-button-active-bg-color: #f58b2d;
-    --el-button-disabled-bg-color: #ffca96;
-    --el-button-text-color: #0e172e;
-    --el-button-hover-text-color: var(--el-button-text-color);
-    --el-button-disabled-text-color: var(--el-button-text-color);
-    --el-button-outline-color: var(--el-button-text-color);
-    position: relative;
-    isolation: isolate;
+    --stripe-slice: 26%;
+    --stripe-width: 26%;
     width: 100%;
     height: 44px;
     font-size: 16px;
-    font-weight: 600;
-    border: 0;
-    border-radius: 6px;
-
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      border-radius: inherit;
-      background: url('@/assets/tabby-stripes.svg') center / 100% 100% no-repeat;
-      opacity: 0;
-      transition: opacity 180ms ease;
-    }
-
-    &:enabled:is(:hover, :focus-visible)::after {
-      opacity: 1;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      &::after {
-        transition: none;
-      }
-    }
   }
 }
 
@@ -470,18 +455,27 @@ async function submit() {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #287fd4;
+  color: #b44a06;
   font: inherit;
   font-size: 14px;
   background: none;
   border: 0;
   cursor: pointer;
   padding: 6px 0;
-  &:hover {
-    color: #165fa8;
+
+  &:enabled:hover,
+  &:focus-visible {
+    color: #913706;
   }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
   &:disabled {
     cursor: wait;
+    opacity: 0.6;
   }
 }
 
@@ -498,6 +492,7 @@ async function submit() {
   }
 
   .bg {
+    --slide-from: translateY(-100%);
     height: clamp(116px, 27vh, 230px);
     border-radius: 0 0 20px 20px;
 

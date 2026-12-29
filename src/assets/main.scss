@@ -1,3 +1,14 @@
+@use './buttons';
+
+.el-input,
+.el-textarea {
+  --el-input-focus-border-color: #{buttons.$fur};
+}
+
+.el-select {
+  --el-select-input-focus-border-color: #{buttons.$fur};
+}
+
 body {
   margin: 0;
   background-color: #f5f5f5;

@@ -62,7 +62,7 @@ async function handleCommand(command) {
     <el-container direction="vertical" class="dashboard-main">
       <el-header class="topbar">
         <button
-          class="menu-toggle"
+          class="tabby-button menu-toggle"
           aria-label="打开导航"
           :aria-expanded="menuOpen"
           @click="menuOpen = true"
@@ -77,7 +77,7 @@ async function handleCommand(command) {
           placement="bottom-end"
           @command="handleCommand"
         >
-          <button class="account-trigger" aria-label="用户菜单">
+          <button class="tabby-button account-trigger" aria-label="用户菜单">
             <el-avatar
               :key="userStore.user.user_pic"
               :src="userStore.user.user_pic || defaultAvatar"
@@ -168,13 +168,9 @@ async function handleCommand(command) {
 }
 .account-trigger,
 .menu-toggle {
+  --stripe-width: 5px;
   align-items: center;
-  padding: 3px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  color: #697181;
-  border-radius: 6px;
+  padding: 4px 8px;
 }
 .account-trigger {
   display: flex;

@@ -213,7 +213,6 @@ function formatDate(value) {
             <tr v-for="article in articles" :key="article.id">
               <th scope="row">
                 <el-button
-                  link
                   type="primary"
                   class="article-title"
                   @click="activeArticle = article"
@@ -338,14 +337,16 @@ tbody tr:hover {
   background: var(--el-fill-color-lighter);
 }
 .article-title {
-  display: inline;
-  padding: 0;
+  height: auto;
+  max-width: 100%;
+  padding-block: 5px;
   text-align: left;
   white-space: normal;
   line-height: 1.55;
 }
 .article-title :deep(span) {
-  display: inline;
+  display: block;
+  overflow-wrap: anywhere;
 }
 .actions,
 .date {
