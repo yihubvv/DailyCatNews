@@ -30,6 +30,9 @@ export function useTabbyPaw() {
     )
     if (!size) return
 
+    // Element Plus wraps labels in a span. Smaller controls just have an icon.
+    const labelWidth =
+      button.querySelector(':scope > span')?.offsetWidth ?? size
     stop()
     tracking = new AbortController()
     const { signal } = tracking
@@ -42,8 +45,11 @@ export function useTabbyPaw() {
         rect.width - size,
         Math.max(0, clientX - rect.left - size / 2)
       )
-      const y = ((clientY - rect.top) / rect.height) * (rect.height - size)
+      const height = rect.height - size
+      const y = height * (0.3 + (0.7 * (clientY - rect.top)) / rect.height)
       paw.style.translate = `${x}px ${y}px`
+      const distance = Math.abs(x + size / 2 - rect.width / 2)
+      paw.classList.toggle('under-label', distance < (labelWidth + size) / 2)
     }
 
     function highFive(event) {

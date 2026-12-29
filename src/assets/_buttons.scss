@@ -150,8 +150,19 @@ button.el-message-box__headerbtn {
   pointer-events: none;
   width: var(--paw-size);
   height: var(--paw-size);
-  background: url('./tabby-paw.svg') center / contain no-repeat;
   transform-origin: 50% 75%;
+  transition: opacity 100ms;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -200%;
+    background: url('./tabby-paw.svg') center top / 100% auto no-repeat;
+  }
+
+  &.under-label {
+    opacity: 0.42;
+  }
 
   &.arriving {
     animation: paw-appear 160ms ease-out;
@@ -165,9 +176,13 @@ button.el-message-box__headerbtn {
       content: '';
       position: absolute;
       inset: -30%;
-      background: repeating-conic-gradient(from -3deg, #fff8db 0deg 6deg, transparent 6deg 39deg);
+      background: repeating-conic-gradient(
+        from -4deg,
+        #fff8db 0deg 8deg,
+        transparent 8deg 60deg
+      );
       mask: radial-gradient(circle, transparent 50%, black 52% 66%, transparent 68%);
-      clip-path: polygon(0 0, 100% 0, 50% 50%);
+      clip-path: polygon(0 0, 100% 0, 100% 44%, 50% 50%, 0 44%);
       animation: paw-impact 220ms 105ms ease-out both;
     }
   }
