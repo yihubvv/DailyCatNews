@@ -1,6 +1,6 @@
 <script setup>
 import { ref, reactive, nextTick } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import {
   User,
   Lock,
@@ -11,13 +11,14 @@ import {
 } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { userLoginService, userRegisterService } from '@/api/user'
+import { usePanelExit } from '@/composables/usePanelExit'
 import { useUserStore } from '@/stores'
 
-const router = useRouter()
 const route = useRoute()
 const demo = import.meta.env.DEV && import.meta.env.MODE === 'demo'
 const userStore = useUserStore()
-const loginPage = ref()
+const { page, navigating, leaving, replaceAfterExit } =
+  usePanelExit('.bg, .form-pane')
 const form = ref()
 const usernameInput = ref()
 const passwordInput = ref()
@@ -108,30 +109,11 @@ function authErrorMessage(error) {
 }
 
 async function openDashboard(destination) {
-  let panels = []
-  // Wait until Vue Router has loaded the destination, but keep login on screen.
-  const removeGuard = router.beforeResolve(async (to, from) => {
-    if (from.name !== 'login' || to.name === 'login' || !loginPage.value) return
-    removeGuard()
-
-    // Reverse only the panels, never the looping wallpaper or the submit spinner.
-    panels = Array.from(loginPage.value.querySelectorAll('.bg, .form-pane'))
-      .flatMap((panel) => panel.getAnimations?.() ?? [])
-      .filter((animation) => animation.effect.getTiming().iterations === 1)
-    for (const animation of panels) animation.reverse()
-    await Promise.allSettled(panels.map((animation) => animation.finished))
-  })
-
   try {
-    const failure = await router.replace(destination)
-    if (!failure) ElMessage.success('You’re logged in.')
+    const failure = await replaceAfterExit(destination)
+    if (!failure) ElMessage.success("You're logged in.")
   } catch {
     ElMessage.error('Could not open the dashboard. Please try again.')
-  } finally {
-    removeGuard()
-    if (route.name === 'login') {
-      for (const animation of panels) animation.reverse()
-    }
   }
 }
 
@@ -174,8 +156,8 @@ async function submit() {
 </script>
 
 <template>
-  <main ref="loginPage" lang="en">
-    <el-row class="login-page">
+  <main ref="page" lang="en" :inert="navigating">
+    <el-row class="login-page" :class="{ 'is-leaving': leaving }">
       <el-col :xs="24" :sm="12" class="bg" :class="{ paused }">
         <img
           class="login-logo"
@@ -321,13 +303,27 @@ async function submit() {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  // Retain the finished animations so login can replay them in reverse.
   .bg {
-    animation: slide-in 1.1s cubic-bezier(0.3, 0.65, 0.25, 1) both;
+    animation: slide-in 1.1s cubic-bezier(0.3, 0.65, 0.25, 1) backwards;
   }
 
   .form-pane {
-    animation: float-in 950ms cubic-bezier(0.3, 0.65, 0.25, 1) 180ms both;
+    --float-from: translateY(clamp(56px, 14vh, 140px));
+    animation: float-in 950ms cubic-bezier(0.3, 0.65, 0.25, 1) 180ms backwards;
+  }
+
+  .is-leaving .bg {
+    animation: none;
+    transform: var(--slide-from, translateX(-100%));
+    transition: transform 1.1s cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+
+  .is-leaving .form-pane {
+    animation: none;
+    transform: var(--float-from);
+    opacity: 0;
+    transition: transform 950ms, opacity 950ms;
+    transition-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
   }
 }
 
@@ -339,7 +335,7 @@ async function submit() {
 
 @keyframes float-in {
   from {
-    transform: translateY(clamp(56px, 14vh, 140px));
+    transform: var(--float-from);
     opacity: 0;
   }
 }

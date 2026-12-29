@@ -1,5 +1,6 @@
 <script setup>
 import PageContainer from '@/components/PageContainer.vue'
+import { usePanelExit } from '@/composables/usePanelExit'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
@@ -17,6 +18,9 @@ import DashboardMenu from './DashboardMenu.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
+const { page, navigating, leaving, replaceAfterExit } = usePanelExit(
+  '.desktop-menu, .topbar, .content, .footer'
+)
 const menuOpen = ref(false)
 const loading = ref(true)
 const displayName = computed(
@@ -36,6 +40,7 @@ async function loadProfile() {
 onMounted(loadProfile)
 
 async function handleCommand(command) {
+  if (navigating.value) return
   if (command !== 'logout') {
     await router.push(command)
     return
@@ -49,13 +54,24 @@ async function handleCommand(command) {
   } catch {
     return
   }
-  userStore.removeToken()
-  await router.replace('/login')
+  // End the persisted session immediately. Keep the profile visible during exit.
+  userStore.token = ''
+  try {
+    await replaceAfterExit('/login')
+  } finally {
+    if (!userStore.token) userStore.removeToken()
+  }
 }
 </script>
 
 <template>
-  <el-container class="dashboard" lang="zh-CN">
+  <el-container
+    ref="page"
+    class="dashboard"
+    :class="{ 'is-leaving': leaving }"
+    lang="zh-CN"
+    :inert="navigating"
+  >
     <el-aside class="desktop-menu" width="200px">
       <DashboardMenu />
     </el-aside>
@@ -70,7 +86,7 @@ async function handleCommand(command) {
           <el-icon><Expand /></el-icon>
         </button>
         <div class="identity">
-          黑马程序员：<strong>{{ displayName || '…' }}</strong>
+          Welcome! <strong>{{ displayName || '…' }}</strong>
         </div>
         <el-dropdown
           trigger="click"
@@ -139,9 +155,51 @@ async function handleCommand(command) {
 .dashboard {
   min-height: 100vh;
   min-height: 100dvh;
+  overflow: clip;
   background: #f5f5f5;
   color: #303133;
 }
+
+// Animate the persistent layout once, even when the page inside it changes.
+@media (prefers-reduced-motion: no-preference) {
+  .desktop-menu,
+  .topbar,
+  .content,
+  .footer {
+    animation: dashboard-in 1s cubic-bezier(0.3, 0.65, 0.25, 1) backwards;
+  }
+
+  .desktop-menu {
+    --enter-from: translateX(-100%);
+  }
+
+  .topbar {
+    --enter-from: translateY(-100%);
+    animation-delay: 70ms;
+  }
+
+  .content,
+  .footer {
+    --enter-from: translateY(100vh);
+    animation-delay: 140ms;
+  }
+
+  .is-leaving :is(.desktop-menu, .topbar, .content, .footer) {
+    animation: none;
+    transform: var(--enter-from);
+    opacity: 0;
+    transition: transform 1s, opacity 1s;
+    transition-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+}
+
+@keyframes dashboard-in {
+  from {
+    transform: var(--enter-from);
+    opacity: 0;
+  }
+}
+
 .desktop-menu {
   position: sticky;
   top: 0;

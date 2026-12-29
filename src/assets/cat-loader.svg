@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <path id="tail" d="M22 89A48 48 0 1 1 84 84A6.5 6.5 0 0 1 75 75C82 68 86 60 86 50C86 29 70 12 50 12C28 12 10 29 10 50Q10 70 25 86Q27 92 22 89Z"/>
+    <clipPath id="stripes"><use href="#tail"/></clipPath>
+  </defs>
+  <use href="#tail" fill="#fd9a3c"/>
+  <g clip-path="url(#stripes)">
+    <path fill="#c9591d" d="M1 65L0 72L17 63ZM0 44L0 52L15 49ZM6 26L10 19L24 32ZM24 6L33 2L38 21ZM48 0H58L50 19ZM73 4L82 10L63 23ZM92 22L97 32L76 35ZM100 44V56L78 48ZM98 66L93 76L75 60Z"/>
+    <path fill="#fff2d9" d="M82 64Q93 67 94 77L82 93L68 78Z"/>
+  </g>
+  <use href="#tail" fill="none" stroke="#a34110" stroke-width="2.4"/>
+</svg>

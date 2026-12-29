@@ -1,0 +1,35 @@
+// The button already has a lighter loading color. Keep the tail and label crisp.
+.el-button.is-loading {
+  --el-mask-color-extra-light: transparent;
+}
+
+.el-button .el-icon.is-loading {
+  width: 1.5em;
+  height: 1.5em;
+}
+
+.el-loading-mask .el-loading-spinner {
+  --el-loading-spinner-size: 56px;
+}
+
+// Reuse Element Plus's existing button and overlay spinners.
+.el-button .el-icon.is-loading > svg,
+.el-loading-spinner .circular .path {
+  display: none;
+}
+
+.el-button .el-icon.is-loading,
+.el-loading-spinner .circular {
+  background: url('./cat-loader.svg') center / contain no-repeat;
+  animation: tabby-tail 1.4s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes tabby-tail {
+  to {
+    transform: rotate(1turn);
+  }
+}
