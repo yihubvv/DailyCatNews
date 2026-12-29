@@ -1,7 +1,14 @@
 <script setup>
 import { ref, reactive, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { User, Lock, ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
+import {
+  User,
+  Lock,
+  ArrowLeft,
+  ArrowRight,
+  VideoPause,
+  VideoPlay
+} from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { userLoginService, userRegisterService } from '@/api/user'
 import { useUserStore } from '@/stores'
@@ -16,8 +23,9 @@ const passwordInput = ref()
 const isRegister = ref(false)
 const submitting = ref(false)
 const helpOpen = ref(false)
+const paused = ref(false)
 
-// 只记住用户名，不保存密码。
+// Remember only the username. Never save the password.
 const usernameKey = 'dailycatnews.remembered-user'
 function getRememberedName() {
   try {
@@ -40,33 +48,33 @@ function rememberUsername() {
     if (remember.value) localStorage.setItem(usernameKey, formModel.username)
     else localStorage.removeItem(usernameKey)
   } catch {
-    ElMessage.warning('浏览器未允许保存用户名')
+    ElMessage.warning('Your browser could not save your username preference.')
   }
 }
 
 const rules = {
   username: [
-    { required: true, message: '请输入用户名', trigger: 'blur' },
+    { required: true, message: 'Enter your username.', trigger: 'blur' },
     {
       pattern: /^\S{5,10}$/,
-      message: '用户名需为 5–10 个字符，不能含空格',
+      message: 'Use 5–10 characters with no spaces.',
       trigger: 'blur'
     }
   ],
   password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
+    { required: true, message: 'Enter your password.', trigger: 'blur' },
     {
       pattern: /^\S{6,15}$/,
-      message: '密码需为 6–15 个字符，不能含空格',
+      message: 'Use 6–15 characters with no spaces.',
       trigger: 'blur'
     }
   ],
   repassword: [
-    { required: true, message: '请再次输入密码', trigger: 'blur' },
+    { required: true, message: 'Confirm your password.', trigger: 'blur' },
     {
       validator: (rule, value, callback) => {
         if (value !== formModel.password)
-          callback(new Error('两次输入的密码不一致'))
+          callback(new Error('Passwords do not match.'))
         else callback()
       },
       trigger: 'blur'
@@ -74,7 +82,7 @@ const rules = {
   ]
 }
 
-// 切换表单时清空密码和校验提示。注册成功后保留用户名。
+// Reset passwords and validation on each switch. Keep the new username after registration.
 async function switchMode(register, registeredName = '') {
   helpOpen.value = false
   isRegister.value = register
@@ -86,6 +94,18 @@ async function switchMode(register, registeredName = '') {
   else usernameInput.value?.focus()
 }
 
+// The course API can return messages in Chinese. Use English for both forms.
+function authErrorMessage(error) {
+  const code = error?.response?.status ?? error?.code
+  if (code === 429) return 'Too many attempts. Please try again later.'
+  if ((error?.isAxiosError && !error.response) || code >= 500)
+    return 'Could not reach the server. Please try again later.'
+  if (isRegister.value)
+    return 'Could not create your account. Try a different username.'
+  if (demo) return 'Use catdemo and demo123 to log in to the demo.'
+  return 'Check your username and password and try again.'
+}
+
 async function submit() {
   if (submitting.value) return
   submitting.value = true
@@ -93,13 +113,14 @@ async function submit() {
     const valid = await form.value.validate().catch(() => false)
     if (!valid) return
 
-    // 接口错误由请求工具统一提示。
     const service = isRegister.value ? userRegisterService : userLoginService
-    const response = await service(formModel).catch(() => null)
+    const response = await service(formModel).catch((error) => {
+      ElMessage.error(authErrorMessage(error))
+    })
     if (!response) return
 
     if (isRegister.value) {
-      ElMessage.success('注册成功，请登录')
+      ElMessage.success('Account created. You can now log in.')
       submitting.value = false
       await switchMode(false, formModel.username)
       return
@@ -107,7 +128,7 @@ async function submit() {
 
     const { token } = response.data
     if (typeof token !== 'string' || !token.trim()) {
-      ElMessage.error('登录未成功，请重新登录')
+      ElMessage.error('Could not log in. Please try again.')
       return
     }
     rememberUsername()
@@ -117,7 +138,7 @@ async function submit() {
     const internal =
       typeof redirect === 'string' && /^\/(article|user)\//.test(redirect)
     await router.replace(internal ? redirect : '/article/manage')
-    ElMessage.success('登录成功')
+    ElMessage.success('You’re logged in.')
   } finally {
     submitting.value = false
   }
@@ -125,9 +146,26 @@ async function submit() {
 </script>
 
 <template>
-  <main lang="zh-CN">
+  <main lang="en">
     <el-row class="login-page">
-      <el-col :xs="24" :sm="12" class="bg" role="img" aria-label="大事件" />
+      <el-col :xs="24" :sm="12" class="bg" :class="{ paused }">
+        <img
+          class="login-logo"
+          src="@/assets/dailycatnews-logo.png"
+          alt="DailyCatNews"
+        />
+        <button
+          class="motion-toggle"
+          type="button"
+          :aria-label="paused ? 'Resume background' : 'Pause background'"
+          @click="paused = !paused"
+        >
+          <el-icon aria-hidden="true">
+            <VideoPlay v-if="paused" />
+            <VideoPause v-else />
+          </el-icon>
+        </button>
+      </el-col>
       <el-col :xs="24" :sm="12" class="form-pane">
         <el-form
           :key="isRegister"
@@ -141,7 +179,7 @@ async function submit() {
           @submit.prevent="submit"
         >
           <h1 id="form-title">
-            {{ demo ? '文章管理演示' : isRegister ? '注册' : '登录' }}
+            {{ demo ? 'Demo login' : isRegister ? 'Create account' : 'Log in' }}
           </h1>
           <el-form-item prop="username">
             <el-input
@@ -150,8 +188,8 @@ async function submit() {
               :prefix-icon="User"
               name="username"
               autocomplete="username"
-              placeholder="请输入用户名"
-              aria-label="用户名"
+              placeholder="Username"
+              aria-label="Username"
               clearable
             />
           </el-form-item>
@@ -163,8 +201,8 @@ async function submit() {
               name="password"
               type="password"
               :autocomplete="isRegister ? 'new-password' : 'current-password'"
-              placeholder="请输入密码"
-              aria-label="密码"
+              placeholder="Password"
+              aria-label="Password"
               show-password
             />
           </el-form-item>
@@ -175,22 +213,25 @@ async function submit() {
               name="repassword"
               type="password"
               autocomplete="new-password"
-              placeholder="请再次输入密码"
-              aria-label="确认密码"
+              placeholder="Confirm password"
+              aria-label="Confirm password"
               show-password
             />
           </el-form-item>
           <div v-else-if="!demo" class="options">
-            <el-checkbox v-model="remember" title="只记住用户名"
-              >记住我</el-checkbox
+            <el-checkbox
+              v-model="remember"
+              title="Save only my username on this device"
             >
+              Remember me
+            </el-checkbox>
             <button
               type="button"
               class="text-link"
               :disabled="submitting"
               @click="helpOpen = true"
             >
-              忘记密码？
+              Forgot password?
             </button>
           </div>
           <el-button
@@ -199,7 +240,7 @@ async function submit() {
             native-type="submit"
             :loading="submitting"
           >
-            {{ isRegister ? '注册' : '登录' }}
+            {{ isRegister ? 'Create account' : 'Log in' }}
           </el-button>
           <div v-if="!demo" class="switch-row">
             <button
@@ -208,33 +249,34 @@ async function submit() {
               :disabled="submitting"
               @click="switchMode(!isRegister)"
             >
-              <template v-if="isRegister"
-                ><el-icon><ArrowLeft /></el-icon>返回登录</template
-              >
-              <template v-else
-                >注册<el-icon><ArrowRight /></el-icon
-              ></template>
+              <template v-if="isRegister">
+                <el-icon><ArrowLeft /></el-icon>Back to login
+              </template>
+              <template v-else>
+                Create an account<el-icon><ArrowRight /></el-icon>
+              </template>
             </button>
           </div>
           <p v-if="demo" class="notice">
-            演示账号已填好。点击登录即可体验，重启演示服务器后会恢复示例文章。
-          </p>
-          <p v-else class="notice">
-            表单将提交至黑马课程接口，请勿使用真实密码。
+            The demo account is ready. Log in to try the editor. Restarting the
+            demo server resets the sample articles.
           </p>
         </el-form>
       </el-col>
     </el-row>
     <el-dialog
       v-model="helpOpen"
-      title="忘记密码？"
+      title="Forgot your password?"
       width="min(380px, 90vw)"
       align-center
     >
-      课程演示暂不支持找回密码。你可以换一个用户名，注册新的练习账号。
+      Password resets are unavailable in this demo. You can create a new account
+      with a different username.
       <template #footer>
-        <el-button @click="helpOpen = false">返回登录</el-button>
-        <el-button type="primary" @click="switchMode(true)">去注册</el-button>
+        <el-button @click="helpOpen = false">Close</el-button>
+        <el-button type="primary" @click="switchMode(true)"
+          >Create account</el-button
+        >
       </template>
     </el-dialog>
   </main>
@@ -245,14 +287,93 @@ async function submit() {
   min-height: 100vh;
   min-height: 100dvh;
   background: #fff;
-  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  font-family: system-ui, sans-serif;
   color: #202634;
 }
 
 .bg {
-  background: url('@/assets/logo2.png') 60% center / 240px auto no-repeat,
-    url('@/assets/login_bg.jpg') center / cover no-repeat;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #9ba4b6;
   border-radius: 0 20px 20px 0;
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -2;
+    top: 0;
+    left: 0;
+    height: 100%;
+    min-width: 200%;
+    // Two 1152px tiles. Keep the source image's dark bands outside the panel.
+    aspect-ratio: 2304 / 1680;
+    background: url('@/assets/login-cats.png') left 46.7% / 50% auto round
+      no-repeat;
+    animation: scroll-cats 48s linear infinite;
+  }
+
+  &.paused::before {
+    animation-play-state: paused;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: rgba(255, 255, 255, 0.2);
+    -webkit-backdrop-filter: blur(1.5px);
+    backdrop-filter: blur(1.5px);
+  }
+}
+
+@keyframes scroll-cats {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.motion-toggle {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  color: #18233d;
+  background: rgba(255, 255, 255, 0.8);
+  font-size: 23px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: white;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg::before {
+    animation: none;
+  }
+
+  .motion-toggle {
+    display: none;
+  }
+}
+
+.login-logo {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(74%, 500px);
+  max-height: 74%;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 10px rgba(29, 38, 63, 0.24));
 }
 
 .form-pane {
@@ -290,8 +411,7 @@ async function submit() {
     width: 100%;
     height: 44px;
     font-size: 16px;
-    letter-spacing: 0.3em;
-    text-indent: 0.3em;
+    font-weight: 600;
     border-radius: 6px;
   }
 }
@@ -304,6 +424,8 @@ async function submit() {
 }
 
 .options {
+  flex-wrap: wrap;
+  gap: 0 8px;
   margin: -10px 0 16px;
 }
 
@@ -346,8 +468,15 @@ async function submit() {
   .bg {
     height: clamp(116px, 27vh, 230px);
     border-radius: 0 0 20px 20px;
-    background-position: center;
-    background-size: 165px auto, cover;
+
+    &::before {
+      animation-duration: 36s;
+    }
+  }
+
+  .login-logo {
+    width: auto;
+    height: 37vw;
   }
 
   .form-pane {

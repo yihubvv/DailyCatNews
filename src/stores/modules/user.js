@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { getUserInfoService } from '@/api/user'
 
-// 仅保存登录凭证。每次进入后台，都向服务端获取当前用户的信息。
+// Persist only the token. Fetch a fresh profile when the dashboard opens.
 export const useUserStore = defineStore(
   'big-user',
   () => {
@@ -19,7 +19,7 @@ export const useUserStore = defineStore(
       const session = token.value
       if (!session) return
       const { data } = await getUserInfoService()
-      // 退出或切换账号时，忽略旧请求返回的资料。
+      // Discard the result if the user logged out or switched accounts.
       if (session !== token.value) return
       if (!data.data?.username) throw new Error('用户资料不完整')
       user.value = data.data

@@ -178,7 +178,7 @@ function createHandler(cover) {
   }
 }
 
-// 仅供本地演示。重启开发服务器后恢复示例数据。
+// Local demo only. Restarting the development server restores the sample data.
 export function articleDemo() {
   return {
     name: 'dailycatnews-article-demo',

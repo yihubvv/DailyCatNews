@@ -1,13 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '@/stores'
 
-// createRouter 创建路由实例
-// 配置 history 模式
-// 1. history模式：createWebHistory     地址栏不带 #
-// 2. hash模式：   createWebHashHistory 地址栏带 #
-// console.log(import.meta.env.DEV)
-
-// vite 中的环境变量 import.meta.env.BASE_URL  就是 vite.config.js 中的 base 配置项
+// Web history uses paths like /login. Hash history uses /#/login.
+// Vite sets BASE_URL from the base option in vite.config.js.
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -47,7 +42,7 @@ const router = createRouter({
   ]
 })
 
-// 登录页同时包含注册表单，其余页面需要登录。
+// Login and registration share one public page. All other routes require a session.
 router.beforeEach((to) => {
   if (to.name === 'login') return true
   if (!useUserStore().token) {

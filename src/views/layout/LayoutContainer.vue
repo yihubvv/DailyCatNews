@@ -28,7 +28,7 @@ async function loadProfile() {
   try {
     await userStore.getUser()
   } catch {
-    // 登录过期时请求工具会跳回登录页。网络中断时显示重试按钮。
+    // Expired sessions redirect to login. Network failures show a retry button.
   } finally {
     loading.value = false
   }

@@ -57,7 +57,7 @@ async function save() {
     if (!result || session !== userStore.token) return
     userStore.removeToken()
     await router.replace('/login')
-    ElMessage.success('密码已修改，请用新密码登录')
+    ElMessage.success('Password changed. Log in with your new password.')
   } finally {
     saving.value = false
   }

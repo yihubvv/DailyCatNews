@@ -8,28 +8,29 @@ export const baseURL = import.meta.env.DEV
   : 'https://big-event-vue-api-t.itheima.net'
 const request = axios.create({ baseURL, timeout: 15000 })
 
-// 登录和注册不携带旧账号的凭证。
+// Keep credentials from previous sessions out of login and registration requests.
 request.interceptors.request.use((config) => {
   const { token } = useUserStore()
   if (token && !config.skipAuth) config.headers.Authorization = token
   return config
 })
 
-// 旧请求不能把刚登录的新账号退出。
+// Ignore stale requests so they cannot sign out a newer session.
 function expireSession(config) {
-  if (config?.skipAuth) return
   const store = useUserStore()
   if (!store.token || config?.headers?.Authorization !== store.token) return
   store.removeToken()
   router.replace('/login')
-  ElMessage.warning('登录已过期，请重新登录')
+  ElMessage.warning('Your session expired. Please log in again.')
 }
 
 request.interceptors.response.use(
   (response) => {
     const { data, config } = response
     if (data?.code === 0) return response
-    if (data?.code === 401 && !config.skipAuth) {
+    // The login and registration forms handle their own errors in English.
+    if (config.skipAuth) return Promise.reject(data)
+    if (data?.code === 401) {
       expireSession(config)
     } else {
       ElMessage.error(data?.message || '课程接口暂时不可用，请稍后重试')
@@ -37,7 +38,8 @@ request.interceptors.response.use(
     return Promise.reject(data)
   },
   (error) => {
-    if (error.response?.status === 401 && !error.config?.skipAuth) {
+    if (error.config?.skipAuth) return Promise.reject(error)
+    if (error.response?.status === 401) {
       expireSession(error.config)
     } else {
       ElMessage.error(
