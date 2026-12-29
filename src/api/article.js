@@ -36,10 +36,12 @@ export function saveArticleService(
   return request.put('/my/article/info', data)
 }
 
-// 编辑时接口仍然需要图片文件。只从课程服务读取封面，不附带登录凭证。
+// Edits require a cover file, even if the image is unchanged.
+// Fetch it only from the course server without sending the login token.
 export async function getArticleCover(path) {
   const { pathname } = new URL(path, window.location.origin)
-  if (!pathname.startsWith('/uploads/')) throw new Error('封面地址无效')
+  if (!pathname.startsWith('/uploads/'))
+    throw new Error('Invalid cover image URL.')
   const { data } = await axios.get(baseURL + pathname, {
     responseType: 'blob',
     timeout: 12000

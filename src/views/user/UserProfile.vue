@@ -10,7 +10,7 @@ const form = ref()
 const saving = ref(false)
 const fields = reactive({ nickname: '', email: '' })
 
-// 编辑时只改表单副本，保存成功后再刷新顶部的昵称。
+// Keep edits local so the header shows the new nickname only after a save.
 watch(
   () => userStore.user,
   (user) => {
@@ -23,16 +23,16 @@ watch(
 
 const rules = {
   nickname: [
-    { required: true, message: '请输入用户昵称', trigger: 'blur' },
+    { required: true, message: 'Enter your nickname.', trigger: 'blur' },
     {
       pattern: /^\S{1,10}$/,
-      message: '昵称限 1–10 个字符，不能含空格',
+      message: 'Use 1–10 characters with no spaces.',
       trigger: 'blur'
     }
   ],
   email: [
-    { required: true, message: '请输入用户邮箱', trigger: 'blur' },
-    { type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur' }
+    { required: true, message: 'Enter your email address.', trigger: 'blur' },
+    { type: 'email', message: 'Enter a valid email address.', trigger: 'blur' }
   ]
 }
 
@@ -46,7 +46,7 @@ async function save() {
       () => null
     )
     if (!result || id !== userStore.user?.id) return
-    ElMessage.success('基本资料已更新')
+    ElMessage.success('Profile updated.')
     await userStore.getUser().catch(() => {})
   } finally {
     saving.value = false
@@ -55,43 +55,44 @@ async function save() {
 </script>
 
 <template>
-  <PageContainer title="基本资料">
+  <PageContainer title="Profile">
     <el-form
       ref="form"
       class="profile-form"
-      label-width="88px"
+      label-position="top"
+      require-asterisk-position="right"
       :model="fields"
       :rules="rules"
       :disabled="saving || userStore.user?.id == null"
       @submit.prevent="save"
     >
-      <el-form-item label="登录名称">
+      <el-form-item label="Username">
         <el-input
           disabled
           :model-value="userStore.user?.username"
           name="username"
         />
       </el-form-item>
-      <el-form-item label="用户昵称" prop="nickname">
+      <el-form-item label="Nickname" prop="nickname">
         <el-input
           v-model.trim="fields.nickname"
           name="nickname"
           autocomplete="nickname"
-          placeholder="请输入用户昵称"
+          placeholder="1–10 characters, no spaces"
         />
       </el-form-item>
-      <el-form-item label="用户邮箱" prop="email">
+      <el-form-item label="Email address" prop="email">
         <el-input
           v-model.trim="fields.email"
           name="email"
           inputmode="email"
           autocomplete="email"
-          placeholder="请输入用户邮箱"
+          placeholder="you@example.com"
         />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" native-type="submit" :loading="saving">
-          提交修改
+          Save changes
         </el-button>
       </el-form-item>
     </el-form>
@@ -104,16 +105,5 @@ async function save() {
 }
 .el-form-item {
   margin-bottom: 24px;
-}
-@media (max-width: 540px) {
-  .el-form-item {
-    display: block;
-  }
-  .profile-form :deep(.el-form-item__label) {
-    justify-content: flex-start;
-  }
-  .profile-form :deep(.el-form-item__content) {
-    margin-left: 0 !important;
-  }
 }
 </style>

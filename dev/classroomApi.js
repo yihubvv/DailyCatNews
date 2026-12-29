@@ -46,19 +46,19 @@ async function handleRequest(req, res) {
   try {
     const origin = req.headers.origin
     if (origin && new URL(origin).host !== req.headers.host) {
-      return fail(403, '请从当前站点访问')
+      return fail(403, 'Please use the app on this site.')
     }
 
     const { pathname, search } = new URL(req.url, 'http://localhost')
     const cover = req.method === 'GET' && pathname.startsWith('/uploads/')
     if (!cover && !routes.has(req.method + ' ' + pathname)) {
-      return fail(404, '接口不存在')
+      return fail(404, 'Endpoint not found.')
     }
     const headers = {
       Accept: cover ? coverTypes.join(', ') : 'application/json'
     }
     if (pathname.startsWith('/my/')) {
-      if (!req.headers.authorization) return fail(401, '请先登录')
+      if (!req.headers.authorization) return fail(401, 'Log in first.')
       headers.Authorization = req.headers.authorization
     }
 
@@ -67,11 +67,11 @@ async function handleRequest(req, res) {
       const article = pathname.startsWith('/my/article/')
       const type = req.headers['content-type'] || ''
       const expected = article ? multipart : /^application\/json(?:\s*;|$)/i
-      if (!expected.test(type)) return fail(415, '请求格式错误')
+      if (!expected.test(type)) return fail(415, 'Invalid request format.')
       // Forward the original boundary and bytes together, including the cover.
       headers['Content-Type'] = article ? type : 'application/json'
       body = await readBytes(req, article ? 6 * MiB : MiB / 2)
-      if (!body) return fail(413, '提交的数据过大')
+      if (!body) return fail(413, 'The upload is too large.')
     }
 
     const response = await fetch(
@@ -90,12 +90,13 @@ async function handleRequest(req, res) {
       .trim()
       .toLowerCase()
     if (cover) {
-      if (response.status === 404) return fail(404, '封面不存在')
+      if (response.status === 404) return fail(404, 'Cover image not found.')
       if (!response.ok || !response.body || !coverTypes.includes(type)) {
-        return fail(502, '封面加载失败')
+        return fail(502, 'Could not load the cover image.')
       }
       const image = await readBytes(response.body, 5 * MiB)
-      if (!image?.length) return fail(502, '封面过大或为空')
+      if (!image?.length)
+        return fail(502, 'The cover image is empty or too large.')
       res.writeHead(200, {
         'Content-Type': type,
         'X-Content-Type-Options': 'nosniff',
@@ -104,11 +105,11 @@ async function handleRequest(req, res) {
       return res.end(image)
     }
     if (type !== 'application/json') {
-      return fail(502, '课程接口暂时不可用')
+      return fail(502, 'The course server is temporarily unavailable.')
     }
     respond(response.status, await response.json())
   } catch {
-    fail(502, '无法连接课程接口，请稍后重试')
+    fail(502, 'Could not reach the course server. Please try again later.')
   }
 }
 

@@ -40,7 +40,7 @@ test('article creation and editing preserve the multipart boundary and binary co
     Response.json({ code: 0 })
   )
   const form = new FormData()
-  form.set('title', '猫咪日常')
+  form.set('title', 'Ginger’s daily routine')
   form.set(
     'cover_img',
     new Blob([Uint8Array.of(0, 255, 128)], { type: 'image/png' }),

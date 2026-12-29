@@ -10,18 +10,18 @@ const form = ref()
 const fields = reactive({ id: null, cate_name: '', cate_alias: '' })
 const rules = {
   cate_name: [
-    { required: true, message: '请输入分类名称', trigger: 'blur' },
+    { required: true, message: 'Enter a category name.', trigger: 'blur' },
     {
       pattern: /^\S{1,10}$/,
-      message: '请输入 1–10 个字符，不能有空格',
+      message: 'Use 1–10 characters without spaces.',
       trigger: 'blur'
     }
   ],
   cate_alias: [
-    { required: true, message: '请输入分类别名', trigger: 'blur' },
+    { required: true, message: 'Enter a category alias.', trigger: 'blur' },
     {
       pattern: /^[a-zA-Z0-9]{1,15}$/,
-      message: '请输入 1–15 个字母或数字',
+      message: 'Use 1–15 letters or numbers.',
       trigger: 'blur'
     }
   ]
@@ -45,10 +45,10 @@ async function save() {
     if (editing) await editChannelService(fields)
     else await addChannelService(fields)
     visible.value = false
-    ElMessage.success(editing ? '编辑分类成功' : '添加分类成功')
+    ElMessage.success(editing ? 'Category updated.' : 'Category added.')
     emit('success')
   } catch {
-    // 请求失败时，拦截器会显示错误。保留输入，方便修改后重试。
+    // The request interceptor reports the error. Keep the form open for a retry.
   } finally {
     saving.value = false
   }
@@ -58,7 +58,7 @@ async function save() {
 <template>
   <el-dialog
     v-model="visible"
-    :title="fields.id === null ? '添加分类' : '编辑分类'"
+    :title="fields.id === null ? 'Add category' : 'Edit category'"
     width="min(440px, 92vw)"
     append-to-body
     destroy-on-close
@@ -71,33 +71,34 @@ async function save() {
       ref="form"
       :model="fields"
       :rules="rules"
-      label-width="88px"
+      label-position="top"
+      require-asterisk-position="right"
       @submit.prevent="save"
     >
-      <el-form-item label="分类名称" prop="cate_name">
+      <el-form-item label="Name" prop="cate_name">
         <el-input
           v-model.trim="fields.cate_name"
-          placeholder="请输入分类名称"
+          placeholder="e.g. News"
           :disabled="saving"
         />
       </el-form-item>
-      <el-form-item label="分类别名" prop="cate_alias">
+      <el-form-item label="Alias" prop="cate_alias">
         <el-input
           v-model.trim="fields.cate_alias"
-          placeholder="例如 news"
+          placeholder="e.g. news"
           :disabled="saving"
         />
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button :disabled="saving" @click="visible = false">取消</el-button>
+      <el-button :disabled="saving" @click="visible = false">Cancel</el-button>
       <el-button
         type="primary"
         native-type="submit"
         form="channel-form"
         :loading="saving"
       >
-        确认
+        {{ fields.id === null ? 'Add category' : 'Save changes' }}
       </el-button>
     </template>
   </el-dialog>

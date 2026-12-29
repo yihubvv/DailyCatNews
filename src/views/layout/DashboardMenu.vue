@@ -36,7 +36,7 @@ function hideCat({ target }) {
 <template>
   <nav
     class="dashboard-nav"
-    aria-label="主导航"
+    aria-label="Main navigation"
     @pointerenter.capture="showCat"
     @pointerleave.capture="hideCat"
   >
@@ -54,23 +54,23 @@ function hideCat({ target }) {
       @select="$emit('select')"
     >
       <el-menu-item index="/article/channel">
-        <el-icon><Management /></el-icon>文章分类
+        <el-icon><Management /></el-icon>Categories
       </el-menu-item>
       <el-menu-item index="/article/manage">
-        <el-icon><Promotion /></el-icon>文章管理
+        <el-icon><Promotion /></el-icon>Articles
       </el-menu-item>
       <el-sub-menu index="account">
         <template #title>
-          <el-icon><UserFilled /></el-icon>个人中心
+          <el-icon><UserFilled /></el-icon>Account
         </template>
         <el-menu-item index="/user/profile">
-          <el-icon><User /></el-icon>基本资料
+          <el-icon><User /></el-icon>Profile
         </el-menu-item>
         <el-menu-item index="/user/avatar">
-          <el-icon><Crop /></el-icon>更换头像
+          <el-icon><Crop /></el-icon>Avatar
         </el-menu-item>
         <el-menu-item index="/user/password">
-          <el-icon><EditPen /></el-icon>重置密码
+          <el-icon><EditPen /></el-icon>Password
         </el-menu-item>
       </el-sub-menu>
     </el-menu>

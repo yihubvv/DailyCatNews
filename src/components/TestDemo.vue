@@ -1,3 +1,3 @@
 <template>
-  <div>我是test测试的组件</div>
+  <div>This is a test component.</div>
 </template>

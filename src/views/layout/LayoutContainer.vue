@@ -56,10 +56,10 @@ async function handleCommand(command) {
     return
   }
   try {
-    await ElMessageBox.confirm('确定要退出登录吗？', '退出登录', {
+    await ElMessageBox.confirm('Are you sure you want to log out?', 'Log out', {
       type: 'warning',
-      confirmButtonText: '确定退出',
-      cancelButtonText: '取消'
+      confirmButtonText: 'Log out',
+      cancelButtonText: 'Cancel'
     })
   } catch {
     return
@@ -79,7 +79,7 @@ async function handleCommand(command) {
     ref="page"
     class="dashboard"
     :class="{ 'is-leaving': leaving }"
-    lang="zh-CN"
+    lang="en"
     :inert="navigating"
   >
     <el-aside class="desktop-menu" width="200px">
@@ -89,7 +89,7 @@ async function handleCommand(command) {
       <el-header class="topbar">
         <button
           class="tabby-button menu-toggle"
-          aria-label="打开导航"
+          aria-label="Open navigation"
           :aria-expanded="menuOpen"
           @click="menuOpen = true"
         >
@@ -107,7 +107,7 @@ async function handleCommand(command) {
           <button
             ref="accountTrigger"
             class="text-link account-trigger"
-            aria-label="用户菜单"
+            aria-label="Account menu"
           >
             <el-avatar
               :key="userStore.user.user_pic"
@@ -121,16 +121,16 @@ async function handleCommand(command) {
           <template #dropdown>
             <el-dropdown-menu class="account-menu" :inert="!accountOpen">
               <el-dropdown-item :icon="User" command="/user/profile"
-                >基本资料</el-dropdown-item
+                >Profile</el-dropdown-item
               >
               <el-dropdown-item :icon="Crop" command="/user/avatar"
-                >更换头像</el-dropdown-item
+                >Change avatar</el-dropdown-item
               >
               <el-dropdown-item :icon="EditPen" command="/user/password"
-                >重置密码</el-dropdown-item
+                >Change password</el-dropdown-item
               >
               <el-dropdown-item :icon="SwitchButton" command="logout" divided
-                >退出登录</el-dropdown-item
+                >Log out</el-dropdown-item
               >
             </el-dropdown-menu>
           </template>
@@ -138,26 +138,28 @@ async function handleCommand(command) {
       </el-header>
       <el-main class="content">
         <router-view v-if="!loading && userStore.user.username" />
-        <PageContainer v-else title="用户资料" :aria-busy="loading">
+        <PageContainer v-else title="Profile" :aria-busy="loading">
           <el-skeleton
             v-if="loading"
             :rows="4"
             animated
-            aria-label="正在加载用户资料"
+            aria-label="Loading profile"
           />
-          <el-empty v-else description="无法加载用户资料">
-            <el-button type="primary" @click="loadProfile">重新加载</el-button>
+          <el-empty v-else description="Could not load your profile.">
+            <el-button type="primary" @click="loadProfile">Try again</el-button>
           </el-empty>
         </PageContainer>
       </el-main>
-      <el-footer class="footer">大事件 ©2023 Created by 黑马程序员</el-footer>
+      <el-footer class="footer"
+        >DailyCatNews · Big Event © 2023 by iTheima</el-footer
+      >
     </el-container>
     <el-drawer
       v-model="menuOpen"
       direction="ltr"
       size="220px"
       :with-header="false"
-      title="主导航"
+      title="Main navigation"
       class="mobile-menu"
       destroy-on-close
     >
@@ -262,6 +264,7 @@ async function handleCommand(command) {
 .footer {
   display: grid;
   place-items: center;
+  text-align: center;
   color: #666;
   font-size: 14px;
 }

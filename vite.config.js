@@ -30,7 +30,6 @@ export default defineConfig(({ mode }) => ({
       '@element-plus/icons-vue',
       'axios',
       'quill',
-      'element-plus/es/locale/lang/zh-cn',
       'vue-router',
       'pinia'
     ]

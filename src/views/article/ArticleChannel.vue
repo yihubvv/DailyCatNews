@@ -39,12 +39,12 @@ async function deleteChannel(channel) {
   if (loading.value || deleting.value) return
   try {
     await ElMessageBox.confirm(
-      '确定要删除分类“' + channel.cate_name + '”吗？',
-      '删除分类',
+      `Delete the category “${channel.cate_name}”?`,
+      'Delete category',
       {
         type: 'warning',
-        confirmButtonText: '确认',
-        cancelButtonText: '取消',
+        confirmButtonText: 'Delete',
+        cancelButtonText: 'Cancel',
         confirmButtonClass: 'el-button--danger'
       }
     )
@@ -55,10 +55,10 @@ async function deleteChannel(channel) {
   deleting.value = true
   try {
     await deleteChannelService(channel.id)
-    ElMessage.success('删除分类成功')
+    ElMessage.success('Category deleted.')
     await loadChannels()
   } catch {
-    // 请求拦截器会显示失败原因，保留原有列表。
+    // The request interceptor reports the error. Keep the current list.
   } finally {
     deleting.value = false
   }
@@ -66,44 +66,57 @@ async function deleteChannel(channel) {
 </script>
 
 <template>
-  <PageContainer title="文章分类" :aria-busy="loading || deleting">
+  <PageContainer title="Categories" :aria-busy="loading || deleting">
     <template #extra>
       <el-button :disabled="loading || deleting" @click="dialog.open()">
-        添加分类
+        Add category
       </el-button>
     </template>
 
-    <el-empty v-if="failed" description="分类加载失败" :image-size="80">
-      <el-button @click="loadChannels">重新加载</el-button>
+    <el-empty
+      v-if="failed"
+      description="Could not load categories."
+      :image-size="80"
+    >
+      <el-button @click="loadChannels">Try again</el-button>
     </el-empty>
     <el-table
       v-else
       v-loading="loading || deleting"
       :data="channels"
       row-key="id"
-      aria-label="文章分类"
+      aria-label="Categories"
       class="channel-table"
     >
-      <el-table-column type="index" label="序号" :width="compact ? 38 : 100" />
-      <el-table-column prop="cate_name" label="分类名称" min-width="64">
+      <el-table-column
+        type="index"
+        label="#"
+        align="center"
+        :width="compact ? 36 : 64"
+      />
+      <el-table-column prop="cate_name" label="Name" min-width="64">
         <template #default="{ row }">
           <router-link
             :to="{ path: '/article/manage', query: { cate_id: row.id } }"
-            :aria-label="'查看' + row.cate_name + '分类的文章'"
-            title="查看文章"
+            :aria-label="`View articles in ${row.cate_name}`"
+            title="View articles"
           >
             {{ row.cate_name }}
           </router-link>
         </template>
       </el-table-column>
-      <el-table-column prop="cate_alias" label="分类别名" min-width="64" />
-      <el-table-column label="操作" :width="compact ? 80 : 150">
+      <el-table-column prop="cate_alias" label="Alias" min-width="64" />
+      <el-table-column
+        label="Actions"
+        align="center"
+        :width="compact ? 84 : 120"
+      >
         <template #default="{ row }">
           <el-button
             type="primary"
             :icon="Edit"
-            :aria-label="'编辑' + row.cate_name + '分类'"
-            title="编辑分类"
+            :aria-label="`Edit category ${row.cate_name}`"
+            title="Edit category"
             circle
             plain
             @click="dialog.open(row)"
@@ -111,8 +124,8 @@ async function deleteChannel(channel) {
           <el-button
             type="danger"
             :icon="Delete"
-            :aria-label="'删除' + row.cate_name + '分类'"
-            title="删除分类"
+            :aria-label="`Delete category ${row.cate_name}`"
+            title="Delete category"
             circle
             plain
             @click="deleteChannel(row)"
@@ -120,7 +133,11 @@ async function deleteChannel(channel) {
         </template>
       </el-table-column>
       <template #empty>
-        <el-empty v-if="!loading" description="暂无文章分类" :image-size="90" />
+        <el-empty
+          v-if="!loading"
+          description="No categories yet."
+          :image-size="90"
+        />
       </template>
     </el-table>
     <ChannelDialog ref="dialog" @success="loadChannels" />

@@ -14,30 +14,35 @@ const fields = reactive({ old_pwd: '', new_pwd: '', re_pwd: '' })
 
 const passwordRule = {
   pattern: /^\S{6,15}$/,
-  message: '密码需为 6–15 个字符，不能含空格',
+  message: 'Use 6–15 characters with no spaces.',
   trigger: 'blur'
 }
 const rules = {
   old_pwd: [
-    { required: true, message: '请输入原密码', trigger: 'blur' },
+    {
+      required: true,
+      message: 'Enter your current password.',
+      trigger: 'blur'
+    },
     passwordRule
   ],
   new_pwd: [
-    { required: true, message: '请输入新密码', trigger: 'blur' },
+    { required: true, message: 'Enter a new password.', trigger: 'blur' },
     passwordRule,
     {
       validator: (rule, value, done) => {
-        if (value === fields.old_pwd) done(new Error('新密码不能与原密码相同'))
+        if (value === fields.old_pwd)
+          done(new Error('Choose a different password.'))
         else done()
       },
       trigger: 'blur'
     }
   ],
   re_pwd: [
-    { required: true, message: '请再次输入新密码', trigger: 'blur' },
+    { required: true, message: 'Confirm your new password.', trigger: 'blur' },
     {
       validator: (rule, value, done) => {
-        if (value !== fields.new_pwd) done(new Error('两次输入的新密码不一致'))
+        if (value !== fields.new_pwd) done(new Error('Passwords do not match.'))
         else done()
       },
       trigger: 'blur'
@@ -65,51 +70,52 @@ async function save() {
 </script>
 
 <template>
-  <PageContainer title="重置密码">
+  <PageContainer title="Change password">
     <el-form
       ref="form"
       class="password-form"
-      label-width="88px"
+      label-position="top"
+      require-asterisk-position="right"
       :model="fields"
       :rules="rules"
       :disabled="saving"
       @submit.prevent="save"
     >
-      <el-form-item label="原密码" prop="old_pwd">
+      <el-form-item label="Current password" prop="old_pwd">
         <el-input
           v-model="fields.old_pwd"
           type="password"
           name="old_pwd"
           autocomplete="current-password"
-          placeholder="请输入原密码"
+          placeholder="Enter your current password"
           show-password
         />
       </el-form-item>
-      <el-form-item label="新密码" prop="new_pwd">
+      <el-form-item label="New password" prop="new_pwd">
         <el-input
           v-model="fields.new_pwd"
           type="password"
           name="new_pwd"
           autocomplete="new-password"
-          placeholder="6–15 个字符，不能含空格"
+          placeholder="6–15 characters, no spaces"
           show-password
         />
       </el-form-item>
-      <el-form-item label="确认密码" prop="re_pwd">
+      <el-form-item label="Confirm new password" prop="re_pwd">
         <el-input
           v-model="fields.re_pwd"
           type="password"
           name="re_pwd"
           autocomplete="new-password"
-          placeholder="请再次输入新密码"
+          placeholder="Repeat your new password"
           show-password
         />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" native-type="submit" :loading="saving">
-          修改密码
+          Change password
         </el-button>
-        <el-button @click="form.resetFields()">重置</el-button>
+        <el-button @click="form.resetFields()">Reset</el-button>
       </el-form-item>
     </el-form>
   </PageContainer>
@@ -121,16 +127,5 @@ async function save() {
 }
 .el-form-item {
   margin-bottom: 24px;
-}
-@media (max-width: 540px) {
-  .el-form-item {
-    display: block;
-  }
-  .password-form :deep(.el-form-item__label) {
-    justify-content: flex-start;
-  }
-  .password-form :deep(.el-form-item__content) {
-    margin-left: 0 !important;
-  }
 }
 </style>

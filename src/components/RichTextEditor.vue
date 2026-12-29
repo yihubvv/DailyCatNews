@@ -19,7 +19,8 @@ function updateContent() {
 onMounted(() => {
   editor = new Quill(container.value, {
     theme: 'snow',
-    placeholder: '请输入文章内容',
+    bounds: container.value.parentElement,
+    placeholder: 'Write your article here',
     readOnly: props.disabled,
     formats: [
       'header',
@@ -41,7 +42,7 @@ onMounted(() => {
     }
   })
   editor.root.setAttribute('role', 'textbox')
-  editor.root.setAttribute('aria-label', '文章内容')
+  editor.root.setAttribute('aria-label', 'Article content')
   editor.root.setAttribute('aria-multiline', 'true')
   if (props.modelValue) {
     editor.setContents(
@@ -72,8 +73,18 @@ onBeforeUnmount(() => editor?.off('text-change', updateContent))
   line-height: normal;
 }
 .rich-text :deep(.ql-toolbar) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   border-radius: 4px 4px 0 0;
   border-color: var(--el-border-color);
+}
+.rich-text :deep(.ql-toolbar::after) {
+  content: none;
+}
+.rich-text :deep(.ql-toolbar .ql-formats) {
+  display: flex;
+  margin: 0;
 }
 .rich-text :deep(.ql-container) {
   border-radius: 0 0 4px 4px;

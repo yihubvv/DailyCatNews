@@ -34,10 +34,10 @@ The local Vite server uses [a small API handler](dev/classroomApi.js) to contact
 
 Run `pnpm run dev:demo` and open [the local demo](http://127.0.0.1:5178/article/manage). Sign in with `catdemo` and `demo123`. This account works only on the demo server. It starts with 11 articles in three categories. Restarting the server resets the examples. Profile and category changes are unavailable in this mode.
 
-1. Select **草稿** and click **搜索**. Click **重置** to see all articles. Try a different page size or enter a page number.
-2. Click **发布文章**. Enter a title, choose a category, upload a JPG, PNG, WebP or GIF up to 5 MB, and format a paragraph. Click **存为草稿**.
-3. Click the new title or the blue pencil. Check that the text and cover are still there. Make a change and click **发布**.
-4. Click the red trash icon. Try **取消** first, then **确认** to remove the test article.
+1. Select **Draft** and click **Search**. Click **Reset** to see all articles. Try a different page size or enter a page number.
+2. Click **New article**. Enter a title, choose a category, upload a JPG, PNG, WebP or GIF up to 5 MB, and format a paragraph. Click **Save draft**.
+3. Click the new title or the blue pencil. Check that the text and cover are still there. Make a change and click **Publish**.
+4. Click the red trash icon. Try **Cancel** first, then **Delete** to remove the test article.
 
 Run `pnpm test` for offline tests of the article API and image uploads. The normal `pnpm dev` command uses the classroom service, where publishing and deleting articles change the signed-in account's data.
 
@@ -45,7 +45,7 @@ Run `pnpm test` for offline tests of the article API and image uploads. The norm
 
 1. While signed out, open `/user/profile`. The app should ask you to sign in and return you to the profile page.
 2. Change your nickname or avatar. Check the header and refresh the page. Pinia keeps the login token and the app loads your profile from `/my/userinfo`.
-3. Open the avatar menu and select **退出登录**. Try canceling first. Confirming clears the session and returns you to sign-in.
+3. Open the avatar menu and select **Log out**. Try canceling first. Confirming clears the session and returns you to sign-in.
 4. Revisit a protected page. You should see the sign-in form again.
 
 The classroom service can reset practice accounts. Use **Create an account** if you need a fresh one. New accounts can have empty article and category lists.

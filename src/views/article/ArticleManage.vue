@@ -3,7 +3,7 @@ import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Delete, Edit } from '@element-plus/icons-vue'
-import zhCn from 'element-plus/es/locale/lang/zh-cn'
+import { ARTICLE_PUBLISHED, ARTICLE_DRAFT } from '@/utils/articleState'
 import PageContainer from '@/components/PageContainer.vue'
 import {
   getArticleListService,
@@ -22,13 +22,15 @@ const failed = ref(false)
 const deleting = ref(false)
 const total = ref(0)
 const pageSizes = [3, 5, 10, 20]
-const states = ['已发布', '草稿']
+const states = { [ARTICLE_PUBLISHED]: 'Published', [ARTICLE_DRAFT]: 'Draft' }
 
-// 搜索前只修改表单，提交后将筛选条件和分页写入网址。
+// Keep changes in the form until Search updates the filters in the URL.
 const filters = reactive({ category: undefined, state: undefined })
 const category = computed(() => Number(route.query.cate_id) || undefined)
 const state = computed(() =>
-  states.includes(route.query.state) ? route.query.state : undefined
+  Object.keys(states).includes(route.query.state)
+    ? route.query.state
+    : undefined
 )
 const page = computed(() => Math.max(1, parseInt(route.query.page, 10) || 1))
 const pageSize = computed(() =>
@@ -76,7 +78,7 @@ async function loadArticles() {
     if (groups) channels.value = groups.data.data || []
     articles.value = list.data.data || []
     total.value = Number(list.data.total ?? articles.value.length)
-    // 删除最后一页的最后一篇文章后，跳转到剩余的最后一页。
+    // Go back a page if deletion leaves the last page empty.
     const last = Math.max(1, Math.ceil(total.value / pageSize.value))
     if (page.value > last) changeQuery({ page: last })
   } catch {
@@ -98,7 +100,7 @@ watch(
 
 function startArticle() {
   if (!channels.value?.length) {
-    ElMessage.info('请先添加文章分类')
+    ElMessage.info('Add a category before writing an article.')
     return router.push('/article/channel')
   }
   activeArticle.value = { cate_id: category.value }
@@ -112,12 +114,12 @@ function onSaved(editing) {
 async function deleteArticle(row) {
   try {
     await ElMessageBox.confirm(
-      '确定要删除文章《' + row.title + '》吗？',
-      '删除文章',
+      `Delete the article “${row.title}”?`,
+      'Delete article',
       {
         type: 'warning',
-        confirmButtonText: '确认',
-        cancelButtonText: '取消',
+        confirmButtonText: 'Delete',
+        cancelButtonText: 'Cancel',
         confirmButtonClass: 'el-button--danger'
       }
     )
@@ -127,169 +129,174 @@ async function deleteArticle(row) {
   deleting.value = true
   try {
     await deleteArticleService(row.id)
-    ElMessage.success('文章已删除')
+    ElMessage.success('Article deleted.')
     await loadArticles()
   } catch {
-    // 请求工具会提示失败原因，列表保持不变。
+    // The request handler reports the error. Keep the current list.
   } finally {
     deleting.value = false
   }
 }
 
+const dateFormat = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric'
+})
 function formatDate(value) {
   if (!value) return '—'
   const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return String(value)
-  const pad = (number) => String(number).padStart(2, '0')
-  return (
-    date.getFullYear() +
-    '年' +
-    pad(date.getMonth() + 1) +
-    '月' +
-    pad(date.getDate()) +
-    '日'
-  )
+  return Number.isNaN(date.getTime()) ? '—' : dateFormat.format(date)
 }
 </script>
 
 <template>
-  <el-config-provider :locale="zhCn">
-    <PageContainer title="文章管理" :aria-busy="loading || deleting">
-      <template #extra>
-        <el-button
-          type="primary"
-          :disabled="!channels || deleting"
-          @click="startArticle"
-          >发布文章</el-button
+  <PageContainer title="Articles" :aria-busy="loading || deleting">
+    <template #extra>
+      <el-button
+        type="primary"
+        :disabled="!channels || deleting"
+        @click="startArticle"
+        >New article</el-button
+      >
+    </template>
+    <el-form class="filters" :inline="true" @submit.prevent="search">
+      <el-form-item label="Category">
+        <el-select
+          v-model="filters.category"
+          placeholder="All categories"
+          aria-label="Category"
+          clearable
         >
-      </template>
-      <el-form class="filters" :inline="true" @submit.prevent="search">
-        <el-form-item label="文章分类：">
-          <el-select
-            v-model="filters.category"
-            placeholder="请选择"
-            aria-label="文章分类"
-            clearable
-          >
-            <el-option
-              v-for="item in channels"
-              :key="item.id"
-              :label="item.cate_name"
-              :value="Number(item.id)"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="发布状态：">
-          <el-select
-            v-model="filters.state"
-            placeholder="请选择"
-            aria-label="发布状态"
-            clearable
-          >
-            <el-option v-for="item in states" :key="item" :value="item" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" native-type="submit">搜索</el-button>
-          <el-button @click="resetFilters">重置</el-button>
-        </el-form-item>
-      </el-form>
+          <el-option
+            v-for="item in channels"
+            :key="item.id"
+            :label="item.cate_name"
+            :value="Number(item.id)"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="Status">
+        <el-select
+          v-model="filters.state"
+          placeholder="All statuses"
+          aria-label="Status"
+          clearable
+        >
+          <el-option
+            v-for="(label, value) in states"
+            :key="value"
+            :value="value"
+            :label="label"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" native-type="submit">Search</el-button>
+        <el-button @click="resetFilters">Reset</el-button>
+      </el-form-item>
+    </el-form>
 
-      <el-empty v-if="failed" description="文章加载失败" :image-size="80">
-        <el-button @click="loadArticles">重新加载</el-button>
-      </el-empty>
-      <div v-else v-loading="loading || deleting" class="results">
-        <table aria-label="文章列表">
-          <thead>
-            <tr>
-              <th scope="col">文章标题</th>
-              <th scope="col">分类</th>
-              <th scope="col">发表时间</th>
-              <th scope="col">状态</th>
-              <th scope="col">操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="article in articles" :key="article.id">
-              <th scope="row">
-                <el-button
-                  type="primary"
-                  class="article-title"
-                  @click="activeArticle = article"
-                  >{{ article.title }}</el-button
-                >
-              </th>
-              <td>{{ article.cate_name || '未分类' }}</td>
-              <td class="date">{{ formatDate(article.pub_date) }}</td>
-              <td>{{ article.state || '—' }}</td>
-              <td class="actions">
-                <el-button
-                  type="primary"
-                  :icon="Edit"
-                  circle
-                  plain
-                  title="编辑文章"
-                  :aria-label="'编辑文章' + article.title"
-                  @click="activeArticle = article"
-                />
-                <el-button
-                  type="danger"
-                  :icon="Delete"
-                  circle
-                  plain
-                  title="删除文章"
-                  :aria-label="'删除文章' + article.title"
-                  @click="deleteArticle(article)"
-                />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <el-empty
-          v-if="!loading && !articles.length"
-          :description="
-            category || state ? '没有符合筛选条件的文章' : '暂无文章'
-          "
-          :image-size="90"
+    <el-empty
+      v-if="failed"
+      description="Could not load articles."
+      :image-size="80"
+    >
+      <el-button @click="loadArticles">Try again</el-button>
+    </el-empty>
+    <div v-else v-loading="loading || deleting" class="results">
+      <table aria-label="Articles">
+        <thead>
+          <tr>
+            <th scope="col">Title</th>
+            <th scope="col">Category</th>
+            <th scope="col">Date</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="article in articles" :key="article.id">
+            <th scope="row">
+              <el-button
+                type="primary"
+                class="article-title"
+                @click="activeArticle = article"
+                >{{ article.title }}</el-button
+              >
+            </th>
+            <td>{{ article.cate_name || 'Uncategorized' }}</td>
+            <td class="date">{{ formatDate(article.pub_date) }}</td>
+            <td>{{ states[article.state] || '—' }}</td>
+            <td class="actions">
+              <el-button
+                type="primary"
+                :icon="Edit"
+                circle
+                plain
+                title="Edit article"
+                :aria-label="'Edit article ' + article.title"
+                @click="activeArticle = article"
+              />
+              <el-button
+                type="danger"
+                :icon="Delete"
+                circle
+                plain
+                title="Delete article"
+                :aria-label="'Delete article ' + article.title"
+                @click="deleteArticle(article)"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <el-empty
+        v-if="!loading && !articles.length"
+        :description="
+          category || state
+            ? 'No articles match these filters.'
+            : 'No articles yet.'
+        "
+        :image-size="90"
+      >
+        <el-button v-if="category || state" @click="resetFilters"
+          >Clear filters</el-button
         >
-          <el-button v-if="category || state" @click="resetFilters"
-            >清除筛选</el-button
-          >
-          <el-button
-            v-else-if="!channels?.length"
-            @click="router.push('/article/channel')"
-            >添加分类</el-button
-          >
-        </el-empty>
-        <el-pagination
-          v-if="total"
-          background
-          :current-page="page"
-          :page-size="pageSize"
-          :page-sizes="pageSizes"
-          :total="total"
-          :pager-count="5"
-          layout="jumper, total, sizes, ->, prev, pager, next"
-          @size-change="changeQuery({ size: $event })"
-          @current-change="changeQuery({ page: $event })"
-        />
-      </div>
-      <ArticleDrawer
-        v-if="activeArticle"
-        :article="activeArticle"
-        :channels="channels"
-        @closed="activeArticle = null"
-        @saved="onSaved"
+        <el-button
+          v-else-if="!channels?.length"
+          @click="router.push('/article/channel')"
+          >Add category</el-button
+        >
+      </el-empty>
+      <el-pagination
+        v-if="total"
+        background
+        :current-page="page"
+        :page-size="pageSize"
+        :page-sizes="pageSizes"
+        :total="total"
+        :pager-count="5"
+        layout="jumper, total, sizes, ->, prev, pager, next"
+        @size-change="changeQuery({ size: $event })"
+        @current-change="changeQuery({ page: $event })"
       />
-    </PageContainer>
-  </el-config-provider>
+    </div>
+    <ArticleDrawer
+      v-if="activeArticle"
+      :article="activeArticle"
+      :channels="channels"
+      @closed="activeArticle = null"
+      @saved="onSaved"
+    />
+  </PageContainer>
 </template>
 
 <style scoped>
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px 30px;
+  gap: 14px 24px;
   margin-bottom: 18px;
 }
 .filters .el-form-item {
@@ -325,13 +332,17 @@ thead th {
   font-weight: 600;
 }
 thead th:first-child {
-  width: 32%;
+  width: 30%;
 }
 thead th:nth-child(3) {
-  width: max(125px, 18%);
+  width: max(104px, 18%);
 }
 thead th:last-child {
-  width: 88px;
+  width: 96px;
+}
+thead th:last-child,
+.actions {
+  text-align: center;
 }
 tbody tr:hover {
   background: var(--el-fill-color-lighter);
@@ -362,7 +373,7 @@ tbody tr:hover {
   flex: 0 1 auto;
   margin-left: 16px;
 }
-@media (max-width: 1100px) {
+@media (max-width: 1150px) {
   .filters {
     gap: 12px;
   }
@@ -370,7 +381,16 @@ tbody tr:hover {
     width: 150px;
   }
 }
-@media (max-width: 940px) {
+@media (max-width: 960px) {
+  .filters .el-form-item:has(.el-select) {
+    flex: 1 1 200px;
+  }
+  .filters :deep(.el-form-item__content) {
+    min-width: 0;
+  }
+  .filters .el-select {
+    width: 100%;
+  }
   thead {
     display: none;
   }
@@ -414,12 +434,17 @@ tbody tr:hover {
   }
 }
 @media (max-width: 600px) {
-  .filters :deep(.el-form-item__content) {
-    flex: 1;
-    min-width: 0;
+  .filters {
+    flex-direction: column;
   }
-  .filters .el-form-item,
-  .filters .el-select {
+  .filters .el-form-item:has(.el-select) {
+    flex: none;
+  }
+  .filters :deep(.el-form-item__label) {
+    width: 76px;
+    justify-content: flex-start;
+  }
+  .filters .el-form-item {
     width: 100%;
     min-width: 0;
   }

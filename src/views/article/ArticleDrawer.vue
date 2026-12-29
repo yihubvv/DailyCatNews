@@ -8,6 +8,7 @@ import {
   saveArticleService
 } from '@/api/article'
 import RichTextEditor from '@/components/RichTextEditor.vue'
+import { ARTICLE_PUBLISHED, ARTICLE_DRAFT } from '@/utils/articleState'
 
 const props = defineProps({
   article: { type: Object, required: true },
@@ -33,13 +34,19 @@ const rules = {
     {
       required: true,
       whitespace: true,
-      message: '请输入文章标题',
+      message: 'Enter a title.',
       trigger: 'blur'
     }
   ],
-  cate_id: [{ required: true, message: '请选择文章分类', trigger: 'change' }],
-  cover_img: [{ required: true, message: '请上传文章封面', trigger: 'change' }],
-  content: [{ required: true, message: '请输入文章内容', trigger: 'change' }]
+  cate_id: [
+    { required: true, message: 'Choose a category.', trigger: 'change' }
+  ],
+  cover_img: [
+    { required: true, message: 'Upload a cover image.', trigger: 'change' }
+  ],
+  content: [
+    { required: true, message: 'Write your article.', trigger: 'change' }
+  ]
 }
 
 let disposed = false
@@ -53,9 +60,10 @@ async function setCover(file) {
   if (
     !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)
   ) {
-    return ElMessage.warning('请选择 JPG、PNG、WebP 或 GIF 图片')
+    return ElMessage.warning('Choose a JPG, PNG, WebP or GIF image.')
   }
-  if (file.size > 5 * 1024 * 1024) return ElMessage.warning('图片不能超过 5 MB')
+  if (file.size > 5 * 1024 * 1024)
+    return ElMessage.warning('Choose an image up to 5 MB.')
   checkingCover.value = true
   const image = new Image()
   const url = URL.createObjectURL(file)
@@ -68,7 +76,7 @@ async function setCover(file) {
     fields.cover_img = file
     form.value?.clearValidate('cover_img')
   } catch {
-    ElMessage.warning('图片无法打开，请换一张')
+    ElMessage.warning('This image could not be opened. Try another one.')
   } finally {
     if (preview.value !== url) URL.revokeObjectURL(url)
     checkingCover.value = false
@@ -89,7 +97,9 @@ async function loadArticle() {
       try {
         await setCover(await getArticleCover(article.cover_img))
       } catch {
-        ElMessage.warning('原封面加载失败，请重新选择封面')
+        ElMessage.warning(
+          'The cover image could not be loaded. Choose a new one.'
+        )
       }
     }
   } catch {
@@ -107,11 +117,13 @@ async function save(state) {
     const valid = await form.value.validate().catch(() => false)
     if (!valid) return
     await saveArticleService(fields, state)
-    ElMessage.success(state === '草稿' ? '草稿已保存' : '文章已发布')
+    ElMessage.success(
+      state === ARTICLE_DRAFT ? 'Draft saved.' : 'Article published.'
+    )
     visible.value = false
     emit('saved', !!fields.id)
   } catch {
-    // 请求工具负责提示错误，保留未保存的内容。
+    // The request handler shows the error. Keep the unsaved article open.
   } finally {
     saving.value = ''
   }
@@ -122,7 +134,7 @@ async function save(state) {
   <el-drawer
     v-model="visible"
     class="article-drawer"
-    :title="fields.id ? '编辑文章' : '发布文章'"
+    :title="fields.id ? 'Edit article' : 'New article'"
     size="min(760px, 100%)"
     append-to-body
     :close-on-click-modal="false"
@@ -130,9 +142,15 @@ async function save(state) {
     :show-close="!saving"
     @closed="emit('closed')"
   >
-    <el-skeleton v-if="loading" :rows="7" animated />
-    <el-empty v-else-if="failed" description="文章加载失败">
-      <el-button @click="loadArticle">重新加载</el-button>
+    <el-skeleton
+      v-if="loading"
+      :rows="7"
+      animated
+      role="status"
+      aria-label="Loading article"
+    />
+    <el-empty v-else-if="failed" description="Could not load the article.">
+      <el-button @click="loadArticle">Try again</el-button>
     </el-empty>
     <el-form
       v-else
@@ -141,17 +159,18 @@ async function save(state) {
       :rules="rules"
       :disabled="!!saving"
       label-position="top"
+      require-asterisk-position="right"
       scroll-to-error
       @submit.prevent
     >
-      <el-form-item label="文章标题" prop="title">
-        <el-input v-model="fields.title" placeholder="请输入文章标题" />
+      <el-form-item label="Title" prop="title">
+        <el-input v-model="fields.title" placeholder="Enter a title" />
       </el-form-item>
-      <el-form-item label="文章分类" prop="cate_id">
+      <el-form-item label="Category" prop="cate_id">
         <el-select
           v-model="fields.cate_id"
-          placeholder="请选择"
-          aria-label="文章分类"
+          placeholder="Choose a category"
+          aria-label="Category"
         >
           <el-option
             v-for="channel in channels"
@@ -161,7 +180,7 @@ async function save(state) {
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="文章封面" prop="cover_img">
+      <el-form-item label="Cover image" prop="cover_img">
         <el-upload
           class="cover-upload"
           action="#"
@@ -171,22 +190,22 @@ async function save(state) {
           accept="image/jpeg,image/png,image/webp,image/gif"
           :on-change="(file) => setCover(file.raw)"
         >
-          <img v-if="preview" :src="preview" alt="文章封面" />
+          <img v-if="preview" :src="preview" alt="Change cover image" />
           <span v-else
-            ><el-icon><Plus /></el-icon>上传封面</span
+            ><el-icon><Plus /></el-icon>Upload image</span
           >
           <template #tip>
             <div class="el-upload__tip">
               {{
                 preview
-                  ? '点击图片更换封面'
-                  : '支持 JPG、PNG、WebP 和 GIF，最大 5 MB'
+                  ? 'Select the image to replace it.'
+                  : 'JPG, PNG, WebP or GIF up to 5 MB.'
               }}
             </div>
           </template>
         </el-upload>
       </el-form-item>
-      <el-form-item label="文章内容" prop="content">
+      <el-form-item label="Article content" prop="content">
         <RichTextEditor
           v-model="fields.content"
           :disabled="!!saving"
@@ -196,21 +215,25 @@ async function save(state) {
     </el-form>
 
     <template #footer>
-      <el-button :disabled="!!saving" @click="visible = false">取消</el-button>
+      <el-button :disabled="!!saving" @click="visible = false"
+        >Cancel</el-button
+      >
       <template v-if="!loading && !failed">
         <el-button
           :disabled="checkingCover || !!saving"
-          :loading="saving === '草稿'"
-          @click="save('草稿')"
-          >存为草稿</el-button
+          :loading="saving === ARTICLE_DRAFT"
+          @click="save(ARTICLE_DRAFT)"
         >
+          Save draft
+        </el-button>
         <el-button
           type="primary"
           :disabled="checkingCover || !!saving"
-          :loading="saving === '已发布'"
-          @click="save('已发布')"
-          >发布</el-button
+          :loading="saving === ARTICLE_PUBLISHED"
+          @click="save(ARTICLE_PUBLISHED)"
         >
+          Publish
+        </el-button>
       </template>
     </template>
   </el-drawer>
@@ -221,11 +244,13 @@ async function save(state) {
   width: 100%;
 }
 .cover-upload {
+  max-width: 100%;
   line-height: 1.4;
 }
 .cover-upload :deep(.el-upload) {
   height: 116px;
   width: 206px;
+  max-width: 100%;
   border-radius: 6px;
   border: 1px dashed var(--el-border-color);
   overflow: hidden;
@@ -248,12 +273,27 @@ async function save(state) {
 }
 :global(.article-drawer .el-drawer__header) {
   margin: 0;
-  padding: 18px 22px;
+  padding: 18px var(--el-drawer-padding-primary);
   border-bottom: 1px solid var(--el-border-color-lighter);
   color: var(--el-text-color-primary);
 }
 :global(.article-drawer .el-drawer__footer) {
-  padding: 14px 18px;
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px var(--el-drawer-padding-primary);
   border-top: 1px solid var(--el-border-color-lighter);
+}
+:global(.article-drawer .el-drawer__footer .el-button + .el-button) {
+  margin-left: 0;
+}
+@media (max-width: 420px) {
+  :global(.article-drawer.el-drawer) {
+    --el-drawer-padding-primary: 14px;
+  }
+  :global(.article-drawer .el-drawer__footer .el-button) {
+    padding-inline: 10px;
+  }
 }
 </style>

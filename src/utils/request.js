@@ -24,6 +24,29 @@ function expireSession(config) {
   ElMessage.warning('Your session expired. Please log in again.')
 }
 
+// The course API can return Chinese errors. Keep the original response for
+// callers and show a message in English for the action that failed.
+function errorMessage(config, message) {
+  if (
+    typeof message === 'string' &&
+    message.trim() &&
+    !/\p{Script=Han}/u.test(message)
+  )
+    return message
+  if (config?.url === '/my/updatepwd')
+    return 'Could not change your password. Check your current password.'
+  if (
+    config?.url === '/my/cate/add' ||
+    (config?.url === '/my/cate/info' && config.method === 'put')
+  )
+    return 'Could not save the category. Check that the name and alias are unique.'
+  if (config?.method === 'delete')
+    return 'Could not delete this item. Please try again.'
+  if (config?.method === 'get')
+    return 'Could not load the data. Please try again.'
+  return 'Could not save your changes. Please try again.'
+}
+
 request.interceptors.response.use(
   (response) => {
     const { data, config } = response
@@ -33,7 +56,7 @@ request.interceptors.response.use(
     if (data?.code === 401) {
       expireSession(config)
     } else {
-      ElMessage.error(data?.message || '课程接口暂时不可用，请稍后重试')
+      ElMessage.error(errorMessage(config, data?.message))
     }
     return Promise.reject(data)
   },
@@ -43,7 +66,9 @@ request.interceptors.response.use(
       expireSession(error.config)
     } else {
       ElMessage.error(
-        error.response?.data?.message || '无法连接课程接口，请稍后重试'
+        error.response
+          ? errorMessage(error.config, error.response.data?.message)
+          : 'Could not reach the server. Please try again later.'
       )
     }
     return Promise.reject(error)

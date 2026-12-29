@@ -18,15 +18,15 @@ async function selectImage(event) {
   event.target.value = ''
   if (!file) return
   if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-    return ElMessage.warning('请选择 JPG、PNG 或 WebP 图片')
+    return ElMessage.warning('Choose a JPG, PNG, or WebP image.')
   }
   if (file.size > 5 * 1024 * 1024) {
-    return ElMessage.warning('请选择不超过 5 MB 的图片')
+    return ElMessage.warning('Choose an image up to 5 MB.')
   }
   loading.value = true
   const url = URL.createObjectURL(file)
   try {
-    // 居中裁成正方形，缩小后再预览。只上传预览中的头像。
+    // Crop the center to a square and resize it. Upload the exact preview.
     const image = new Image()
     image.src = url
     await image.decode()
@@ -41,7 +41,7 @@ async function selectImage(event) {
     ctx.drawImage(image, x, y, side, side, 0, 0, 240, 240)
     preview.value = canvas.toDataURL('image/jpeg', 0.88)
   } catch {
-    ElMessage.error('无法读取这张图片，请重新选择')
+    ElMessage.error('Could not read this image. Choose another one.')
   } finally {
     URL.revokeObjectURL(url)
     loading.value = false
@@ -57,7 +57,7 @@ async function save() {
       () => null
     )
     if (!result || session !== userStore.token) return
-    ElMessage.success('头像已更新')
+    ElMessage.success('Avatar updated.')
     await userStore.getUser().catch(() => {})
     preview.value = ''
   } finally {
@@ -67,17 +67,17 @@ async function save() {
 </script>
 
 <template>
-  <PageContainer title="更换头像">
+  <PageContainer title="Change avatar">
     <div class="avatar-editor">
       <el-image
         class="avatar"
         fit="cover"
-        :alt="preview ? '新头像预览' : '当前头像'"
+        :alt="preview ? 'New avatar preview' : 'Current avatar'"
         :src="preview || userStore.user?.user_pic || fallback"
       >
-        <template #error><img :src="fallback" alt="默认头像" /></template>
+        <template #error><img :src="fallback" alt="Default avatar" /></template>
       </el-image>
-      <p>支持 JPG、PNG 和 WebP，大小不超过 5 MB。</p>
+      <p>JPG, PNG, or WebP up to 5 MB.</p>
       <input
         ref="picker"
         hidden
@@ -92,7 +92,7 @@ async function save() {
           :disabled="saving"
           @click="picker.click()"
         >
-          选择图片
+          Choose image
         </el-button>
         <el-button
           type="primary"
@@ -101,7 +101,7 @@ async function save() {
           :loading="saving"
           @click="save"
         >
-          上传头像
+          Upload avatar
         </el-button>
       </div>
     </div>
@@ -110,7 +110,7 @@ async function save() {
 
 <style scoped>
 .avatar-editor {
-  max-width: 320px;
+  max-width: 350px;
   text-align: center;
 }
 .avatar {
@@ -132,9 +132,8 @@ p {
   line-height: 1.6;
 }
 .actions {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
   gap: 10px;
 }
 .actions .el-button {

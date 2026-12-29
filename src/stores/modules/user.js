@@ -21,7 +21,8 @@ export const useUserStore = defineStore(
       const { data } = await getUserInfoService()
       // Discard the result if the user logged out or switched accounts.
       if (session !== token.value) return
-      if (!data.data?.username) throw new Error('用户资料不完整')
+      if (!data.data?.username)
+        throw new Error('The profile is missing a username.')
       user.value = data.data
     }
 
