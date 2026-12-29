@@ -1,6 +1,16 @@
 # DailyCatNews
 
-DailyCatNews is a Vue 3 practice project built with Vue Router, Pinia, Element Plus and Vite. Search by category and publication status, write articles with Quill, upload covers, save drafts and publish from the same editor.
+DailyCatNews is a Vue 3 article management app based on **Big Event (大事件)**, a Chinese web development course project by **iTheima (黑马程序员)**.
+
+Editors can organize articles by category, search by publication status, write and format stories in Quill, upload cover images, and save drafts for publication. The app uses Vue Router, Pinia, Element Plus, and Vite.
+
+## What changed from the original project
+
+- **Cat theme.** We redesigned the login page and dashboard around an orange tabby, with a new DailyCatNews logo, a scrolling cat background, and a matching color palette.
+- **Smooth transitions.** The login panels slide into view and move back out after sign-in. The dashboard panels and article preview also animate as they open and close.
+- **Custom buttons.** Hover over an orange button to reveal tabby stripes and a paw that follows your pointer. Click for a high five.
+- **Random sidebar cats.** Hover over a menu item to see a randomly chosen cat appear to the right of its label.
+- **Reader preview.** Click the orange eye beside **Edit** to see how the headline, cover image, byline, and formatted article will look to readers. Editors can preview a saved draft without publishing it.
 
 ## Recommended IDE Setup
 
