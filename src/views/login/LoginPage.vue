@@ -17,6 +17,7 @@ const router = useRouter()
 const route = useRoute()
 const demo = import.meta.env.DEV && import.meta.env.MODE === 'demo'
 const userStore = useUserStore()
+const loginPage = ref()
 const form = ref()
 const usernameInput = ref()
 const passwordInput = ref()
@@ -106,6 +107,34 @@ function authErrorMessage(error) {
   return 'Check your username and password and try again.'
 }
 
+async function openDashboard(destination) {
+  let panels = []
+  // Wait until Vue Router has loaded the destination, but keep login on screen.
+  const removeGuard = router.beforeResolve(async (to, from) => {
+    if (from.name !== 'login' || to.name === 'login' || !loginPage.value) return
+    removeGuard()
+
+    // Reverse only the panels, never the looping wallpaper or the submit spinner.
+    panels = Array.from(loginPage.value.querySelectorAll('.bg, .form-pane'))
+      .flatMap((panel) => panel.getAnimations?.() ?? [])
+      .filter((animation) => animation.effect.getTiming().iterations === 1)
+    for (const animation of panels) animation.reverse()
+    await Promise.allSettled(panels.map((animation) => animation.finished))
+  })
+
+  try {
+    const failure = await router.replace(destination)
+    if (!failure) ElMessage.success('You’re logged in.')
+  } catch {
+    ElMessage.error('Could not open the dashboard. Please try again.')
+  } finally {
+    removeGuard()
+    if (route.name === 'login') {
+      for (const animation of panels) animation.reverse()
+    }
+  }
+}
+
 async function submit() {
   if (submitting.value) return
   submitting.value = true
@@ -137,8 +166,7 @@ async function submit() {
     const { redirect } = route.query
     const internal =
       typeof redirect === 'string' && /^\/(article|user)\//.test(redirect)
-    await router.replace(internal ? redirect : '/article/manage')
-    ElMessage.success('You’re logged in.')
+    await openDashboard(internal ? redirect : '/article/manage')
   } finally {
     submitting.value = false
   }
@@ -146,7 +174,7 @@ async function submit() {
 </script>
 
 <template>
-  <main lang="en">
+  <main ref="loginPage" lang="en">
     <el-row class="login-page">
       <el-col :xs="24" :sm="12" class="bg" :class="{ paused }">
         <img
@@ -293,12 +321,13 @@ async function submit() {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  // Retain the finished animations so login can replay them in reverse.
   .bg {
-    animation: slide-in 1.1s cubic-bezier(0.3, 0.65, 0.25, 1);
+    animation: slide-in 1.1s cubic-bezier(0.3, 0.65, 0.25, 1) both;
   }
 
   .form-pane {
-    animation: float-in 950ms cubic-bezier(0.3, 0.65, 0.25, 1) 180ms backwards;
+    animation: float-in 950ms cubic-bezier(0.3, 0.65, 0.25, 1) 180ms both;
   }
 }
 
