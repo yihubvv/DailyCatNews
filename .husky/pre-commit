@@ -1,4 +1,9 @@
 #!/usr/bin/env sh
 . "$(dirname -- "$0")/_/husky.sh"
 
-npm run lint-staged
+if command -v pnpm >/dev/null 2>&1; then
+  exec pnpm run lint-staged
+fi
+
+# VS Code may find Corepack even when pnpm is missing from its PATH.
+exec corepack pnpm run lint-staged
