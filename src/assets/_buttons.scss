@@ -1,14 +1,38 @@
 $fur: #fd9a3c;
 $ink: #0e172e;
+$link: #b44a06;
 
-// Include the dialogs and confirmation boxes that Element Plus mounts on body.
-button.el-button,
-button.tabby-button,
-.el-pagination.is-background :is(button, .el-pager li),
-.rich-text .ql-toolbar.ql-snow button,
+// Keep secondary actions and close icons clear of the filled button pattern.
+button.text-link,
 button.el-drawer__close-btn,
 button.el-dialog__headerbtn,
 button.el-message-box__headerbtn {
+  color: $link;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  &:enabled:hover,
+  &:focus-visible {
+    color: #913706;
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+}
+
+button.el-button,
+button.tabby-button,
+.el-pagination.is-background :is(button, .el-pager li),
+.rich-text .ql-toolbar.ql-snow button {
+  --paw-size: 22px;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -38,7 +62,7 @@ button.el-message-box__headerbtn {
     content: '';
     position: absolute;
     inset: 0;
-    z-index: -1;
+    z-index: -2;
     pointer-events: none;
     border-image: url('./tabby-stripes.svg') 0 var(--stripe-slice, 7.5%) / 0
       var(--stripe-width, 13px);
@@ -63,10 +87,8 @@ button.el-message-box__headerbtn {
   }
 }
 
-button.el-button.is-circle,
-button.el-drawer__close-btn,
-button.el-dialog__headerbtn,
-button.el-message-box__headerbtn {
+button.el-button.is-circle {
+  --paw-size: 15px;
   --stripe-width: 6px;
   border-radius: 50%;
 }
@@ -84,8 +106,8 @@ button.el-drawer__close-btn {
   padding: 0;
   display: grid;
   place-items: center;
-  --el-color-info: #{$ink};
-  --el-color-primary: #{$ink};
+  --el-color-info: currentColor;
+  --el-color-primary: currentColor;
 }
 
 button.el-dialog__headerbtn,
@@ -97,6 +119,7 @@ button.el-message-box__headerbtn {
 
 .el-pagination.is-background :is(button, .el-pager li),
 .rich-text .ql-toolbar.ql-snow button {
+  --paw-size: 14px;
   --stripe-width: 5px;
 
   &:is(.is-active, .ql-active) {
@@ -115,5 +138,73 @@ button.el-message-box__headerbtn {
 
   .ql-fill {
     fill: $ink;
+  }
+}
+
+// Keep the paw between the stripes and the button's text or icon.
+.tabby-paw {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+  width: var(--paw-size);
+  height: var(--paw-size);
+  background: url('./tabby-paw.svg') center / contain no-repeat;
+  transform-origin: 50% 75%;
+
+  &.arriving {
+    animation: paw-appear 160ms ease-out;
+  }
+
+  &.high-five {
+    animation: paw-high-five 460ms ease-out;
+
+    // Three little rays at the point of contact.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -30%;
+      background: repeating-conic-gradient(from -3deg, #fff8db 0deg 6deg, transparent 6deg 39deg);
+      mask: radial-gradient(circle, transparent 50%, black 52% 66%, transparent 68%);
+      clip-path: polygon(0 0, 100% 0, 50% 50%);
+      animation: paw-impact 220ms 105ms ease-out both;
+    }
+  }
+}
+
+@keyframes paw-appear {
+  from {
+    opacity: 0;
+    transform: translateY(55%) rotate(-12deg);
+  }
+}
+
+@keyframes paw-high-five {
+  14% {
+    transform: translateY(12%) scale(1.03, 0.85) rotate(-8deg);
+  }
+  36% {
+    transform: translateY(-15%) scale(1.22, 1.14) rotate(6deg);
+  }
+  55% {
+    transform: translateY(-5%) scale(1.12, 0.94) rotate(-3deg);
+  }
+  76% {
+    transform: translateY(-5%) scale(1.03, 1.05);
+  }
+}
+
+@keyframes paw-impact {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.25);
   }
 }

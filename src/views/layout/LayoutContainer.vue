@@ -77,7 +77,7 @@ async function handleCommand(command) {
           placement="bottom-end"
           @command="handleCommand"
         >
-          <button class="tabby-button account-trigger" aria-label="用户菜单">
+          <button class="text-link account-trigger" aria-label="用户菜单">
             <el-avatar
               :key="userStore.user.user_pic"
               :src="userStore.user.user_pic || defaultAvatar"
@@ -166,18 +166,18 @@ async function handleCommand(command) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.account-trigger,
-.menu-toggle {
-  --stripe-width: 5px;
-  align-items: center;
-  padding: 4px 8px;
-}
 .account-trigger {
   display: flex;
+  align-items: center;
   gap: 10px;
+  padding: 3px;
+  border-radius: 6px;
 }
 .menu-toggle {
+  --stripe-width: 5px;
   display: none;
+  align-items: center;
+  padding: 4px 8px;
   font-size: 22px;
 }
 .content {

@@ -9,12 +9,24 @@
   --el-select-input-focus-border-color: #{buttons.$fur};
 }
 
+.account-form .el-checkbox {
+  --el-checkbox-checked-bg-color: #{buttons.$fur};
+  --el-checkbox-checked-input-border-color: #{buttons.$fur};
+  --el-checkbox-checked-icon-color: #{buttons.$ink};
+  --el-checkbox-checked-text-color: #{buttons.$link};
+  --el-checkbox-input-border-color-hover: #{buttons.$link};
+}
+
 body {
   margin: 0;
   background-color: #f5f5f5;
   font-family: 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
 }
 
+.account-menu {
+  --el-dropdown-menuItem-hover-fill: #fff3e7;
+  --el-dropdown-menuItem-hover-color: #{buttons.$link};
+}
 .account-menu .el-dropdown-menu__item {
   padding: 10px 20px;
   font-family: inherit;

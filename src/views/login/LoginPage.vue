@@ -155,7 +155,7 @@ async function submit() {
           alt="DailyCatNews"
         />
         <button
-          class="tabby-button motion-toggle"
+          class="motion-toggle"
           type="button"
           :aria-label="paused ? 'Resume background' : 'Pause background'"
           @click="paused = !paused"
@@ -360,7 +360,6 @@ async function submit() {
 }
 
 .motion-toggle {
-  --stripe-width: 6px;
   position: absolute;
   bottom: 12px;
   left: 12px;
@@ -369,8 +368,22 @@ async function submit() {
   width: 36px;
   height: 36px;
   padding: 0;
+  border: 0;
   border-radius: 50%;
+  color: #18233d;
+  background: rgba(255, 255, 255, 0.8);
   font-size: 23px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: white;
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -425,6 +438,7 @@ async function submit() {
   }
 
   .submit {
+    --paw-size: 30px;
     --stripe-slice: 26%;
     --stripe-width: 26%;
     width: 100%;
@@ -455,28 +469,9 @@ async function submit() {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #b44a06;
   font: inherit;
   font-size: 14px;
-  background: none;
-  border: 0;
-  cursor: pointer;
   padding: 6px 0;
-
-  &:enabled:hover,
-  &:focus-visible {
-    color: #913706;
-  }
-
-  &:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    cursor: wait;
-    opacity: 0.6;
-  }
 }
 
 .notice {
