@@ -6,11 +6,34 @@ Editors can organize articles by category, search by publication status, write a
 
 ## What changed from the original project
 
-- **Cat theme.** We redesigned the login page and dashboard around an orange tabby, with a new DailyCatNews logo, a scrolling cat background, and a matching color palette.
-- **Smooth transitions.** The login panels slide into view and move back out after sign-in. The dashboard panels and article preview also animate as they open and close.
-- **Custom buttons.** Hover over an orange button to reveal tabby stripes and a paw that follows your pointer. Click for a high five.
-- **Random sidebar cats.** Hover over a menu item to see a randomly chosen cat appear to the right of its label.
-- **Reader preview.** Click the orange eye beside **Edit** to see how the headline, cover image, byline, and formatted article will look to readers. Editors can preview a saved draft without publishing it.
+### From login to dashboard
+
+We built the new theme around the orange tabby in the DailyCatNews logo. The cats scroll behind the logo on the login page. After sign-in, the login panels slide away as the sidebar, top bar, and article list move into place.
+
+![The login screen transitions to the English article dashboard and back again.](docs/images/dashboard-tour.webp)
+
+### Cats that react to your pointer
+
+<table>
+  <tr>
+    <td align="center" width="24%">
+      <img src="docs/images/sidebar-cats.gif" width="150" alt="Different cats appear beside Categories, Articles, and the Account menu items.">
+    </td>
+    <td>
+      <p><strong>Random sidebar cats</strong></p>
+      <p>Hover over a menu item and a randomly chosen cat appears to the right of its label. Move to another item to meet a different cat.</p>
+      <p><strong>Custom buttons</strong></p>
+      <p>Hover over an orange button to reveal tabby stripes and a paw that follows your pointer. Click for a high five.</p>
+      <img src="docs/images/paw-button.gif" width="460" alt="A paw follows the pointer across the Log in button and gives it a high five on click.">
+    </td>
+  </tr>
+</table>
+
+### See the article as a reader
+
+Click the orange eye beside **Edit** to open a full-screen preview without publishing the draft. Check the headline, byline, cover image, and formatted text, then press **Escape** to return to your place in the article list.
+
+![Desktop and mobile previews of Ginger’s window diary, with an illustrated cover of a tabby watching two sparrows.](docs/images/reader-preview.png)
 
 ## Recommended IDE Setup
 
